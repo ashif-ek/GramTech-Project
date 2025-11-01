@@ -1,0 +1,162 @@
+{% extends 'panchayath/index.html' %}
+{% block body %}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Statistics</h2>
+    <button class="btn btn-outline-secondary" onclick="exportToCSV()">
+        <i class="fas fa-download mr-1"></i> Export CSV
+    </button>
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card mb-3">
+            <div class="card-body">
+                <h5 class="card-title">Services Sent</h5>
+                <p class="card-text"><strong>{{ counts.services_sent }}</strong></p>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card mb-3">
+            <div class="card-body">
+                <h5 class="card-title">Emergency Numbers Sent</h5>
+                <p class="card-text"><strong>{{ counts.emergency_numbers_sent }}</strong></p>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card mb-3">
+            <div class="card-body">
+                <h5 class="card-title">Suggestions Sent</h5>
+                <p class="card-text"><strong>{{ counts.suggestions_sent }}</strong></p>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card mb-3">
+            <div class="card-body">
+                <h5 class="card-title">Issues Received</h5>
+                <p class="card-text"><strong>{{ counts.issues_received }}</strong></p>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card mb-3">
+            <div class="card-body">
+                <h5 class="card-title">Complaints Received</h5>
+                <p class="card-text"><strong>{{ counts.complaints_received }}</strong></p>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card mb-3">
+            <div class="card-body">
+                <h5 class="card-title">Service Requests Received</h5>
+                <p class="card-text"><strong>{{ counts.service_requests_received }}</strong></p>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card mb-3">
+            <div class="card-body">
+                <h5 class="card-title">File Uploads</h5>
+                <p class="card-text"><strong>{{ counts.file_uploads }}</strong></p>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card mb-3">
+            <div class="card-body">
+                <h5 class="card-title">Image Uploads</h5>
+                <p class="card-text"><strong>{{ counts.image_uploads }}</strong></p>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card mb-3">
+            <div class="card-body">
+                <h5 class="card-title">Votes Received</h5>
+                <p class="card-text"><strong>{{ counts.votes_received }}</strong></p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card mb-3">
+            <div class="card-body">
+                <h5 class="card-title">Notifications Sent</h5>
+                <p class="card-text"><strong>{{ counts.notifications_sent }}</strong></p>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card mb-3">
+            <div class="card-body">
+                <h5 class="card-title">Total Users</h5>
+                <p class="card-text"><strong>{{ counts.total_users }}</strong></p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card mb-3">
+            <div class="card-body">
+                <h5 class="card-title">Total Panchayaths</h5>
+                <p class="card-text"><strong>{{ counts.total_panchayaths }}</strong></p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card mb-3">
+            <div class="card-body">
+                <h5 class="card-title">Total Authorities</h5>
+                <p class="card-text"><strong>{{ counts.total_authorities }}</strong></p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function exportToCSV() {
+    const headers = ['Metric', 'Value'];
+    const metrics = [
+        ['Services Sent', {{ counts.services_sent }}],
+        ['Emergency Numbers Sent', {{ counts.emergency_numbers_sent }}],
+        ['Suggestions Sent', {{ counts.suggestions_sent }}],
+        ['Issues Received', {{ counts.issues_received }}],
+        ['Complaints Received', {{ counts.complaints_received }}],
+        ['Service Requests Received', {{ counts.service_requests_received }}],
+        ['File Uploads', {{ counts.file_uploads }}],
+        ['Image Uploads', {{ counts.image_uploads }}],
+        ['Votes Received', {{ counts.votes_received }}],
+        ['Notifications Sent', {{ counts.notifications_sent }}],
+        ['Total Users', {{ counts.total_users }}],
+        ['Total Panchayaths', {{ counts.total_panchayaths }}],
+        ['Total Authorities', {{ counts.total_authorities }}]
+    ];
+
+    let csvContent = headers.join(',') + '\n';
+    metrics.forEach(row => {
+        csvContent += row.join(',') + '\n';
+    });
+
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.setAttribute('href', url);
+    link.setAttribute('download', 'statistics.csv');
+    link.style.visibility = 'hidden';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+}
+</script>
+{% endblock %}

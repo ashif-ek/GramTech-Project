@@ -1,0 +1,46 @@
+{% extends 'highaurthority/index.html' %}
+{% block body %}
+
+<div class="container mt-4">
+  <h2 class="text-center mb-4 text-primary">Rate Panchayath</h2>
+
+  <form id="form1" name="form1" method="post" action="/ratingpanchayath_post">
+    <table class="table table-bordered bg-white shadow-sm">
+      <tbody>
+        <tr>
+          <td class="fw-bold text-primary">Panchayath</td>
+          <td>
+            <select name="select" class="form-control">
+              {% for i in data %}
+                <option value="{{ i.LOGIN.id }}">{{ i.name }}</option>
+              {% endfor %}
+            </select>
+          </td>
+        </tr>
+        <tr>
+          <td class="fw-bold text-primary">Rating</td>
+          <td>
+            <select name="rating" id="rating" class="form-control">
+              <option value="1">1</option>
+              <option value="2">2</option>
+              <option value="3">3</option>
+              <option value="4">4</option>
+              <option value="5">5</option>
+            </select>
+          </td>
+        </tr>
+        <tr>
+          <td class="fw-bold text-primary">Feedback</td>
+          <td><input type="text" name="textfield1" class="form-control" /></td>
+        </tr>
+        <tr>
+          <td colspan="2" class="text-center">
+            <button type="submit" class="btn btn-success w-50">Add Rating</button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </form>
+</div>
+
+{% endblock %}

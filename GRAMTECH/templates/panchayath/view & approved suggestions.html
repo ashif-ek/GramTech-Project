@@ -1,0 +1,84 @@
+{% extends 'panchayath/index.html' %}
+{% block body %}
+
+<style>
+  /* General Body Styles */
+  body {
+    font-family: "Segoe UI", "Roboto", "Helvetica Neue", sans-serif; /* Microsoft-like font stack */
+    background-color: #f2f2f2; /* Light gray background */
+    color: #333; /* Dark gray text */
+  }
+
+  /* Container Styles */
+  .container {
+    max-width: 960px; /* Limit container width for better readability */
+    margin-top: 40px; /* Increased top margin */
+    margin-bottom: 40px;
+    background-color: #fff; /* White background for content */
+    padding: 30px; /* Increased padding */
+    border-radius: 5px; /* Slightly rounded corners */
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1); /* Subtle shadow */
+  }
+
+  /* Heading Styles */
+  h2.text-center {
+    font-size: 1.75rem; /* Larger heading size */
+    font-weight: 600;   /* Semi-bold */
+    color: #0056b3;   /* A professional blue */
+    margin-bottom: 30px; /* More space below heading */
+  }
+
+  /* Table Styles */
+  .table {
+    border-collapse: collapse; /* Remove spacing between table cells */
+    width: 100%;
+  }
+
+  .table-bordered {
+      border: 1px solid #dee2e6; /* Consistent border */
+  }
+  .table-striped tbody tr:nth-of-type(odd) {
+      background-color: rgba(0,0,0,.03); /* Very subtle stripe */
+  }
+
+
+  .table thead th {
+    vertical-align: bottom;
+    border-bottom: 2px solid #dee2e6;
+    background-color: #e9ecef; /* Light gray header background */
+    color: #495057; /* Darker gray for header text */
+    font-weight: 600;  /* Semi-bold header text */
+    padding: 0.75rem;   /* Consistent padding */
+    text-align: left;  /* Align text to the left */
+  }
+
+  .table td, .table th {
+      padding: .75rem;
+      vertical-align: top;
+      border-top: 1px solid #dee2e6
+  }
+
+  /* No form needed in this case, removed <form> tags */
+</style>
+
+<body>
+  <div class="container mt-4">
+    <h2 class="text-center mb-4">Panchayath Suggestions</h2>
+    <table class="table table-bordered table-striped">
+      <thead class="thead-light">
+        <tr>
+          <th scope="col">Panchayath</th>  <th scope="col">Suggestions</th> </tr>
+      </thead>
+      <tbody>
+        {% for i in data %}
+        <tr>
+          <td>{{ i.PANCHAYATH.name }}</td>
+          <td>{{ i.details }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</body>
+
+{% endblock %}

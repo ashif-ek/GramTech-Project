@@ -1,0 +1,83 @@
+{% extends 'highaurthority/index.html' %}
+{% block body %}
+<!DOCTYPE html>
+<html lang="en">  <head>
+    <meta charset="UTF-8">  <meta name="viewport" content="width=device-width, initial-scale=1.0"> <title>Send Reply</title>  <style>
+        body {
+            font-family: sans-serif; /* Use a more readable default font */
+            background-color: #f4f4f4; /* Light background */
+            margin: 0; /* Remove default body margins */
+            padding: 20px;
+            display: flex; /* Use flexbox for centering */
+            justify-content: center; /* Center horizontally */
+            align-items: center; /* Center vertically */
+            min-height: 80vh; /* At least fill viewport height (minus header/footer) */
+        }
+
+        form {
+            background-color: white;
+            padding: 20px;
+            border-radius: 8px; /* Rounded corners */
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1); /* Subtle shadow */
+            width: 100%; /* Responsive width */
+            max-width: 500px; /* Limit maximum width */
+
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse; /* Remove cell spacing */
+
+        }
+
+        td {
+            padding: 10px;
+            border: 1px solid #ddd; /* Lighter border */
+        }
+
+        textarea {
+            width: calc(100% - 20px); /* Full width minus padding */
+            padding: 10px;
+            border: 1px solid #ddd; /* Lighter border */
+            border-radius: 4px;  /* Slightly rounded corners */
+            resize: vertical; /* Allow vertical resizing */
+             box-sizing: border-box; /* Include padding and border in the width */
+
+        }
+
+        input[type="submit"] {
+            background-color: #4CAF50; /* Green submit button */
+            color: white;
+            padding: 10px 15px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+             display: block; /* Make the button take up the full width */
+            margin-top: 10px; /* Add spacing above the button */
+            width: auto;
+             margin-left: auto;
+            margin-right: auto
+        }
+
+        input[type="submit"]:hover {
+            background-color: #45a049; /* Darker green on hover */
+        }
+        label{
+             display: block;
+             margin-bottom:5px;
+        }
+    </style>
+</head>
+<body>
+    <form id="form1" name="form1" method="post" action="/sendreplypost">
+        <table>
+            <tr>
+                <td><label for="reply">Reply:</label></td> <td><textarea rows="5" cols="50" name="reply" id="reply" required></textarea></td> </tr>
+            <tr>
+                <td>&nbsp;</td> <td><input type="submit" value="Send"></td>
+            </tr>
+        </table>
+    </form>
+</body>
+</html>
+{% endblock %}

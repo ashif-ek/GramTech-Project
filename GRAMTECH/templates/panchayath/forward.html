@@ -1,0 +1,27 @@
+{% extends 'panchayath/index.html' %}
+{% block body %}
+
+<body>
+  <div class="container mt-4">
+    <form id="form1" name="form1" method="post" action="/defineforwardPOst">
+      <div class="card p-4 shadow-sm">
+        <h4 class="mb-3">Forward Complaint</h4>
+        <div class="mb-3">
+          <label class="form-label">Complaint</label>
+          <input type="text" class="form-control" value="{{ data.complaint }}" readonly>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Select Authority</label>
+          <select name="select" class="form-select">
+            {% for i in auth %}
+            <option>{{ i.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <button type="submit" class="btn btn-primary">Forward Complaint</button>
+      </div>
+    </form>
+  </div>
+</body>
+
+{% endblock %}

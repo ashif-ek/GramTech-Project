@@ -1,0 +1,77 @@
+{% extends 'panchayath/index.html' %}
+{% block body %}
+
+<div class="container mt-5">
+    <div class="card shadow-sm">
+        <div class="card-header bg-light text-dark text-center py-3">
+            <h1 class="h4 mb-0"><i class="bi bi-pencil-square me-2"></i>Edit Service Details</h1>
+        </div>
+        <div class="card-body">
+            <form id="form1" name="form1" method="post" action="/editservicesPost" class="needs-validation" novalidate>
+                <input type="hidden" name="service_id" value="{{ data.id }}">
+
+                <div class="mb-3">
+                    <label for="service" class="form-label fw-bold">Service Name <span class="text-muted small">(Required)</span></label>
+                    <input type="text" class="form-control form-control-lg" id="service" name="textfield" value="{{ data.service }}" required>
+                    <div class="invalid-feedback">
+                        Please enter a service name.
+                    </div>
+                    <div class="valid-feedback">
+                        Looks good!
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <label for="details" class="form-label fw-bold">Service Details <span class="text-muted small">(Required)</span></label>
+                    <textarea class="form-control" id="details" name="textfield2" rows="4" required>{{ data.details }}</textarea>
+                    <div class="invalid-feedback">
+                        Please enter service details.
+                    </div>
+                    <div class="valid-feedback">
+                        Looks good!
+                    </div>
+                </div>
+
+                <div class="mb-3 text-center">
+                    <button type="submit" class="btn btn-primary btn-lg w-75">
+                        <i class="bi bi-save-fill me-2"></i>Save Changes
+                    </button>
+                </div>
+                  <div class="text-muted text-center">
+                       <small>Ensure all details are accurate before saving.</small>
+                  </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    (function () {
+        'use strict'
+
+        var forms = document.querySelectorAll('.needs-validation')
+
+        Array.prototype.slice.call(forms)
+            .forEach(function (form) {
+                form.addEventListener('submit', function (event) {
+                    if (!form.checkValidity()) {
+                        event.preventDefault()
+                        event.stopPropagation()
+                    }
+
+                    form.classList.add('was-validated')
+                }, false)
+                form.querySelectorAll('.form-control').forEach(input => {
+                    input.addEventListener('input', () => {
+                        if (input.checkValidity()) {
+                            input.classList.remove('is-invalid');
+                            input.classList.add('is-valid');
+                        } else {
+                            input.classList.remove('is-valid');
+                            input.classList.add('is-invalid');
+                        }
+                    });
+                });
+            })
+    })()
+</script>
+{% endblock %}

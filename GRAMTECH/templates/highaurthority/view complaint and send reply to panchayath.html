@@ -1,0 +1,148 @@
+{% extends 'highaurthority/index.html' %}
+{% block body %}
+
+<style>
+/* CSS for the blinking button */
+@keyframes subtleBlink {
+  0%   { opacity: 1; }
+  50%  { opacity: 0.8; }
+  100% { opacity: 1; }
+}
+
+.blinking-csv-button {
+  animation: subtleBlink 1.5s infinite;
+  background-color: #28a745; /* Bootstrap success green */
+  color: white;
+  border: none;
+  padding: 10px 15px;
+  border-radius: 5px;
+  cursor: pointer;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+  transition: background-color 0.3s ease;
+  margin-bottom: 10px; /* Space below the button */
+}
+
+.blinking-csv-button:hover {
+  background-color: #218838; /* Darker green on hover */
+}
+
+/* CSS for the search input */
+#search-input {
+    margin-bottom: 10px;
+    padding: 8px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    width: 100%;
+    box-sizing: border-box;
+}
+</style>
+
+<div class="container mt-4">
+  <h2 class="text-center mb-4 text-primary">Complaints Management</h2>
+
+  <button id="export-csv" class="blinking-csv-button">Export to CSV</button>
+
+  <input type="text" id="search-input" placeholder="Search..." class="form-control">
+
+
+  <form id="form1" name="form1" method="post" action="">
+    <table class="table table-bordered table-striped bg-white shadow-sm">
+      <thead class="table-dark">
+        <tr>
+          <th>User</th>
+          <th>Panchayath</th>
+          <th>Complaint</th>
+          <th>Date</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody id="table-body">  {% for i in data %}
+          <tr>
+            <td>{{ i.user.name }}</td>
+            <td>{{ i.user.PANCHAYATH.name }}</td>
+            <td>{{ i.complaint }}</td>
+            <td>{{ i.date }}</td>
+            <td>
+              {% if i.panchayathreply == 'pending' %}
+                <a href="/sendreplytopanjayath/{{ i.id }}" class="btn btn-warning btn-sm">Reply</a>
+              {% else %}
+                {{ i.panchayathreply }}
+              {% endif %}
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </form>
+</div>
+
+<script>
+// CSV Export Functionality
+document.getElementById('export-csv').addEventListener('click', function() {
+    function convertToCSV(tableData) {
+        const rows = [];
+        // Header row
+        const headerRow = [];
+        for (const th of tableData.querySelectorAll('thead th')) {
+            headerRow.push(th.textContent.trim());
+        }
+        rows.push(headerRow.join(','));
+
+        // Data rows
+        const dataRows = tableData.querySelectorAll('tbody tr');
+        dataRows.forEach(row => {
+            const rowData = [];
+            row.querySelectorAll('td').forEach(cell => {
+                let cellData = cell.textContent.trim();
+                cellData = cellData.replace(/,/g, ';'); // Replace commas
+                rowData.push(cellData);
+            });
+            rows.push(rowData.join(','));
+        });
+
+        return rows.join('\n');
+    }
+
+    const table = document.querySelector('.table');
+    const csvData = convertToCSV(table);
+    const blob = new Blob([csvData], { type: 'text/csv;charset=utf-8;' });
+    const link = document.createElement('a');
+
+    if (link.download !== undefined) {
+        const url = URL.createObjectURL(blob);
+        link.setAttribute('href', url);
+        link.setAttribute('download', 'complaints_data.csv');
+        link.style.visibility = 'hidden';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+    } else {
+        alert("Your browser does not support the download attribute.  Right-click and save the CSV data manually.");
+        const textArea = document.createElement('textarea');
+        textArea.value = csvData;
+        document.body.appendChild(textArea);
+        textArea.select();
+    }
+});
+
+// Search Functionality
+document.getElementById('search-input').addEventListener('keyup', function() {
+    const searchText = this.value.toLowerCase();
+    const tableRows = document.querySelectorAll('#table-body tr'); // Target tbody rows
+
+    tableRows.forEach(row => {
+        let rowText = '';
+        row.querySelectorAll('td').forEach(cell => {
+            rowText += cell.textContent.toLowerCase() + ' ';
+        });
+
+        if (rowText.includes(searchText)) {
+            row.style.display = ''; // Show
+        } else {
+            row.style.display = 'none'; // Hide
+        }
+    });
+});
+</script>
+
+{% endblock %}

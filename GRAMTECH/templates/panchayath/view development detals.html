@@ -1,0 +1,21 @@
+{% extends 'panchayath/index.html' %}
+{% block body %}
+<div class="container mt-5">
+    <div class="card shadow-lg p-4">
+        <h3 class="text-center mb-4">Development Details</h3>
+        <form id="form1" name="form1" method="post" action="">
+            <div class="mb-3">
+                <label for="details" class="form-label">Development Details</label>
+                <input type="text" class="form-control" id="details" name="details" required>
+            </div>
+            <div class="mb-3">
+                <label for="date" class="form-label">Date</label>
+                <input type="date" class="form-control" id="date" name="date" required>
+            </div>
+            <div class="text-center">
+                <button type="submit" class="btn btn-primary">Submit</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

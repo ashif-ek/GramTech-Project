@@ -1,0 +1,83 @@
+{#<!DOCTYPE html>#}
+{#<html lang="en">#}
+{#<head>#}
+{#    <meta charset="UTF-8">#}
+{#    <meta name="viewport" content="width=device-width, initial-scale=1.0">#}
+{#    <title>Panchayat User App</title>#}
+{#    <style>#}
+{#        body {#}
+{#            font-family: Arial, sans-serif;#}
+{#            margin: 0;#}
+{#            padding: 0;#}
+{#            background-color: #f4f4f4;#}
+{#        }#}
+{#        header {#}
+{#            background-color: #4CAF50;#}
+{#            color: white;#}
+{#            padding: 10px 0;#}
+{#            text-align: center;#}
+{#        }#}
+{#        .container {#}
+{#            max-width: 800px;#}
+{#            margin: 20px auto;#}
+{#            padding: 20px;#}
+{#            background-color: white;#}
+{#            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);#}
+{#        }#}
+{#        .upload-section {#}
+{#            margin-bottom: 20px;#}
+{#        }#}
+{#        .upload-section input[type="file"] {#}
+{#            margin-bottom: 10px;#}
+{#        }#}
+{#        .image-gallery {#}
+{#            display: flex;#}
+{#            flex-wrap: wrap;#}
+{#            gap: 10px;#}
+{#        }#}
+{#        .image-gallery img {#}
+{#            max-width: 100%;#}
+{#            height: auto;#}
+{#            border-radius: 5px;#}
+{#        }#}
+{#    </style>#}
+{#</head>#}
+{#<body>#}
+{##}
+{#    <header>#}
+{#        <h1>Panchayat User App</h1>#}
+{#    </header>#}
+{##}
+{#    <div class="container">#}
+{#        <div class="upload-section">#}
+{#            <h2>Upload Image</h2>#}
+{#            <input type="file" id="imageUpload" accept="image/*">#}
+{#            <button onclick="uploadImage()">Upload</button>#}
+{#        </div>#}
+{##}
+{#        <div class="image-gallery" id="imageGallery">#}
+{#            <!-- Images will be displayed here -->#}
+{#        </div>#}
+{#    </div>#}
+{##}
+{#    <script>#}
+{#        function uploadImage() {#}
+{#            const fileInput = document.getElementById('imageUpload');#}
+{#            const file = fileInput.files[0];#}
+{##}
+{#            if (file) {#}
+{#                const reader = new FileReader();#}
+{#                reader.onload = function(e) {#}
+{#                    const img = document.createElement('img');#}
+{#                    img.src = e.target.result;#}
+{#                    document.getElementById('imageGallery').appendChild(img);#}
+{#                };#}
+{#                reader.readAsDataURL(file);#}
+{#            } else {#}
+{#                alert('Please select an image to upload.');#}
+{#            }#}
+{#        }#}
+{#    </script>#}
+{##}
+{#</body>#}
+{#</html>#}

@@ -1,0 +1,242 @@
+{% extends 'panchayath/index.html' %}
+{% block body %}
+
+<body class="bg-light">
+    <div class="container-fluid py-4">
+        <header class="mb-4">
+            <div class="d-flex justify-content-between align-items-center">
+                <h1 class="h3 fw-bold text-primary mb-0">Panchayath Suggestion Dashboard</h1>
+                <div>
+                    <a href="/senddevelopmentdetails" class="btn btn-outline-success me-2 animated-link">
+                        <i class="bi bi-plus-circle-fill me-1"></i> Send Development Details
+                    </a>
+                    <button class="btn btn-outline-primary" onclick="window.location.reload()">
+                        <i class="bi bi-arrow-clockwise"></i> Refresh
+                    </button>
+                </div>
+            </div>
+            <p class="text-muted mt-1">Manage and review local government suggestions efficiently</p>
+        </header>
+
+        <div class="card shadow-sm mb-4">
+            <div class="card-body">
+                <div class="row g-3 align-items-center">
+                    <div class="col-md-6">
+                        <div class="input-group">
+                            <span class="input-group-text bg-white">
+                                <i class="bi bi-search"></i>
+                            </span>
+                            <input type="text" id="search" class="form-control"
+                                placeholder="Search suggestion by name or details..." onkeyup="filterTable()"
+                                aria-label="Search services" autocomplete="off">
+                        </div>
+                    </div>
+                    <div class="col-md-6 text-md-end">
+                        <small class="text-muted" id="rowCount">Showing <span id="visibleRows">0</span>
+                            services</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card shadow-sm position-relative">
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover table-bordered mb-0 align-middle">
+                        <thead class="table-dark bg-gradient">
+                            <tr>
+                                <th scope="col" class="text-nowrap">Panchayath</th>
+                                <th scope="col" class="text-nowrap">Details</th>
+                                <th scope="col" class="text-nowrap">Date</th>
+                                <th scope="col" class="text-nowrap">Status</th>
+                                <th scope="col" class="text-nowrap">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="serviceTable">
+                            {% for i in data %}
+                            <tr class="transition-all" data-id="{{ i.id }}">
+                                <td class="fw-semibold">{{ i.PANCHAYATH.name }}</td>
+                                <td class="fw-normal">{{ i.details }}</td>
+                                <td class="fw-normal">{{ i.date }}</td>
+                                <td> {% if i.status == 'pending' %}
+                                    <span class="badge bg-warning text-dark p-2 fw-semibold">Pending</span>
+                                    {% elif i.status == 'accepted' %}
+                                    <span class="badge bg-success p-2 fw-semibold">Accepted</span>
+                                    {% else %}
+                                    <span class="badge bg-danger p-2 fw-semibold">Rejected</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if i.status == 'pending' %}
+                                    <div class="d-flex flex-column gap-2">
+                                        <a href="#" class="btn btn-success btn-sm action-btn" data-bs-toggle="modal"
+                                            data-bs-target="#confirmModal" data-action="/accept_suggestion/{{ i.id }}"
+                                            data-type="Accept" title="Accept this service">
+                                            <i class="bi bi-check2 me-1"></i>Accept
+                                        </a>
+                                        <a href="#" class="btn btn-danger btn-sm action-btn" data-bs-toggle="modal"
+                                            data-bs-target="#confirmModal" data-action="/reject_suggestion/{{ i.id }}"
+                                            data-type="Reject" title="Reject this service">
+                                            <i class="bi bi-x-lg me-1"></i>Reject
+                                        </a>
+                                        <a href="#" class="btn btn-outline-danger btn-sm action-btn"
+                                            data-bs-toggle="modal" data-bs-target="#deleteConfirmModal"
+                                            data-action="/delete_suggestion/{{ i.id }}" title="Delete this suggestion">
+                                            <i class="bi bi-trash me-1"></i>Delete
+                                        </a>
+                                    </div>
+                                    {% else %}
+                                    <a href="#" class="btn btn-outline-danger btn-sm action-btn" data-bs-toggle="modal"
+                                        data-bs-target="#deleteConfirmModal"
+                                        data-action="/delete_suggestion/{{ i.id }}" title="Delete this suggestion">
+                                        <i class="bi bi-trash me-1"></i>Delete
+                                    </a>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="card-overlay position-absolute top-0 start-0 w-100 h-100 d-none" id="loadingOverlay">
+                <div class="d-flex justify-content-center align-items-center h-100 bg-gray-200 opacity-75">
+                    <div class="spinner-border text-primary" role="status">
+                        <span class="visually-hidden">Loading...</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="modal fade" id="confirmModal" tabindex="-1" aria-labelledby="confirmModalLabel" aria-hidden="true">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="confirmModalLabel">Confirm Action</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        Are you sure you want to <span id="actionType"></span> this suggestion?
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <a id="confirmAction" href="#" class="btn btn-primary">Confirm</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+        <div class="modal fade" id="deleteConfirmModal" tabindex="-1" aria-labelledby="deleteConfirmModalLabel"
+            aria-hidden="true">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="deleteConfirmModalLabel">Confirm Deletion</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        Are you sure you want to delete this suggestion? This action cannot be undone.
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <a id="confirmDelete" href="#" class="btn btn-danger">Delete</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        function filterTable() {
+            let input = document.getElementById("search").value.toLowerCase();
+            let rows = document.querySelectorAll("#serviceTable tr");
+            let visibleCount = 0;
+
+            rows.forEach(row => {
+                let text = row.textContent.toLowerCase();
+                row.style.display = text.includes(input) ? "" : "none";
+                if (text.includes(input)) visibleCount++;
+            });
+
+            document.getElementById("visibleRows").textContent = visibleCount;
+        }
+
+        document.addEventListener("DOMContentLoaded", function () {
+            // Update initial row count
+            const totalRows = document.querySelectorAll("#serviceTable tr").length;
+            document.getElementById("visibleRows").textContent = totalRows;
+
+            // Add row hover effect
+            const rows = document.querySelectorAll("#serviceTable tr");
+            rows.forEach(row => {
+                row.addEventListener("mouseenter", () => row.classList.add("table-active"));
+                row.addEventListener("mouseleave", () => row.classList.remove("table-active"));
+            });
+
+            // Modal Action Confirmation (Adapted from First Code)
+            const confirmModal = document.getElementById('confirmModal');
+            if (confirmModal) { // Check if confirmModal exists
+                confirmModal.addEventListener('show.bs.modal', function (event) {
+                    const button = event.relatedTarget;
+                    const actionUrl = button.getAttribute('data-action');
+                    const actionType = button.getAttribute('data-type');
+                    const confirmButton = confirmModal.querySelector('#confirmAction');
+                    const actionText = confirmModal.querySelector('#actionType');
+                    confirmButton.href = actionUrl;
+                    actionText.textContent = actionType;
+
+                    // Update button color based on action
+                    confirmButton.classList.remove('btn-primary', 'btn-success', 'btn-danger');
+                    confirmButton.classList.add(actionType === 'Accept' ? 'btn-success' : 'btn-danger');
+                });
+            }
+
+
+            // Delete Modal Confirmation
+            const deleteConfirmModal = document.getElementById('deleteConfirmModal');
+            if (deleteConfirmModal) { // Check if deleteConfirmModal exists
+                deleteConfirmModal.addEventListener('show.bs.modal', function (event) {
+                    const button = event.relatedTarget;
+                    const deleteUrl = button.getAttribute('data-action'); // Corrected line
+                    const confirmDeleteButton = deleteConfirmModal.querySelector('#confirmDelete');
+                    confirmDeleteButton.href = deleteUrl; // Use the correct URL
+                });
+            }
+        });
+    </script>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+
+    <style>
+         /* Subtle Pulse Animation */
+         @keyframes subtlePulse {
+            0% {
+                transform: scale(1);
+                box-shadow: 0 0 0 0 rgba(40, 167, 69, 0.7); /* Green shadow */
+            }
+            70% {
+                transform: scale(1.05);
+                box-shadow: 0 0 0 10px rgba(40, 167, 69, 0);
+            }
+            100% {
+                transform: scale(1);
+                box-shadow: 0 0 0 0 rgba(40, 167, 69, 0);
+            }
+        }
+
+        .animated-link {
+            animation: subtlePulse 2s infinite;
+            display: inline-block; /* Important for the animation to work correctly on inline elements */
+        }
+        .animated-link:hover {
+             animation: none; /* Stop animation on hover for better UX */
+             transform: scale(1.1); /* Slightly enlarge on hover */
+             transition: transform 0.2s ease-in-out; /* Smooth transition */
+
+        }
+    </style>
+</body>
+{% endblock %}

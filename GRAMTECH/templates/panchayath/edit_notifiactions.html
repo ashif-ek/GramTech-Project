@@ -1,0 +1,36 @@
+{% extends 'panchayath/index.html' %}
+{% block body %}
+
+<div class="container mt-5">
+  <div class="row justify-content-center">
+    <div class="col-md-6">
+      <h2 class="text-center mb-4">Edit Notification</h2>
+      <form id="form1" name="form1" method="post" action="/edit_notification_Post"> {% csrf_token %}
+        <div class="mb-3">
+          <label for="notificationText" class="form-label">Notification Message</label>
+          <textarea class="form-control" id="notificationText" name="notification" rows="5" required>{{ data.notification }}</textarea>
+        </div>
+
+        <div class="mb-3">
+          <label for="notificationType" class="form-label">Notification Type</label>
+          <select name="type" id="notificationType" class="form-select" required>
+            <option value="" disabled>Select a Notification Type</option>
+            <option value="new_schemes" {% if data.type == 'new_schemes' %}selected{% endif %}>New Schemes</option>
+            <option value="new_subsidy" {% if data.type == 'new_subsidy' %}selected{% endif %}>New Subsidy</option>
+            <option value="pest_alert" {% if data.type == 'pest_alert' %}selected{% endif %}>Pest Alert</option>
+            <option value="crop_update" {% if data.type == 'crop_update' %}selected{% endif %}>Crop Updates</option>
+            <option value="weather_alert" {% if data.type == 'weather_alert' %}selected{% endif %}>Weather Alert</option>
+            <option value="training_event" {% if data.type == 'training_event' %}selected{% endif %}>Training and Events</option>
+            <option value="policy_update" {% if data.type == 'policy_update' %}selected{% endif %}>Policy Updates</option>
+            <option value="other" {% if data.type == 'other' %}selected{% endif %}>Other</option>
+          </select>
+        </div>
+
+        <div class="d-grid">
+          <button type="submit" class="btn btn-primary">Update</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

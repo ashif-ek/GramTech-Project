@@ -1,0 +1,97 @@
+{% extends 'admin/index.html' %}
+{% block body %}
+<body>
+    <div class="container mt-4">
+        <h2 class="mb-4">Vote result</h2>
+        <table class="table table-bordered table-striped">
+            <thead class="table-light">
+                <tr>
+                    <th>Suggestion</th>
+                    <th>User</th>
+                    <th>Date</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for vote in votes %}
+                <tr>
+                    <td>{{ vote.suggestions }}</td>
+                    <td>{{ vote.user }}</td>
+                    <td>{{ vote.date }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</body>
+
+{% endblock %}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+{#{% extends 'admin/index.html' %}#}
+{#{% block body %}#}
+{#<body>#}
+{#<form id="form1" name="form1" method="post" action="">#}
+{#  <table width="469" border="1">#}
+{#    <tr>#}
+{#      <td width="32">slno</td>#}
+{#      <td width="55"><p>count</p></td>#}
+{#      <td width="83">user</td>#}
+{#      <td width="75">date</td>#}
+{#      <td width="190">action</td>#}
+{#    </tr>#}
+{#    {% for i in data %}#}
+{#    <tr>#}
+{#        <td height="92">{{ forloop.counter }}</td>#}
+{#      <td> </td>#}
+{#      <td>&nbsp;{{ i.user.name }}</td>#}
+{#      <td>&nbsp;{{ i.date }}</td>#}
+{##}
+{#      <td>#}
+{##}
+{#          {% if i.status == 'pending' %}#}
+{#          <p><a href="/accept_result/{{ i.id }}">Accep</a><a href="#">t</a></p>#}
+{#      <p><a href="/reject_result/{{ i.id }}">Reject</a></p>#}
+{#          {% else %}#}
+{#          {{ i.status }}#}
+{#        {% endif %}#}
+{##}
+{##}
+{#      </td>#}
+{#    </tr>#}
+{#      {% endfor %}#}
+{#  </table>#}
+{#</form>#}
+{#</body>#}
+{##}
+{##}
+{#{% endblock %}#}

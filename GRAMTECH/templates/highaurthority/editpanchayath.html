@@ -1,0 +1,178 @@
+{% extends 'highaurthority/index.html' %}
+{% block body %}
+
+<div class="container mt-4">
+    <h2 class="text-center mb-4 text-primary">Edit Panchayath</h2>
+
+    <form id="editPanchayathForm" method="post" action="/editPanchayathPost" novalidate>
+        <table class="table table-bordered bg-white shadow-sm">
+            <tbody>
+                <tr>
+                    <td class="fw-bold text-primary"><label for="name">Name</label></td>
+                    <td>
+                        <input type="text" name="textfield" id="name" class="form-control" value="{{ data.name }}" required>
+                        <div class="invalid-feedback" id="name-error"></div>
+                    </td>
+                </tr>
+                <tr>
+                    <td class="fw-bold text-primary"><label for="place">Place</label></td>
+                    <td>
+                        <input type="text" name="textfield2" id="place" class="form-control" value="{{ data.place }}" required>
+                        <div class="invalid-feedback" id="place-error"></div>
+                    </td>
+                </tr>
+                <tr>
+                    <td class="fw-bold text-primary"><label for="post">Post</label></td>
+                    <td>
+                        <input type="text" name="textfield3" id="post" class="form-control" value="{{ data.post }}" required>
+                        <div class="invalid-feedback" id="post-error"></div>
+                    </td>
+                </tr>
+                <tr>
+                    <td class="fw-bold text-primary"><label for="pin">Pin</label></td>
+                    <td>
+                        <input type="text" name="textfield4" id="pin" class="form-control" value="{{ data.pin }}" required pattern="[0-9]{6}">
+                        <div class="invalid-feedback" id="pin-error">Please enter a valid 6-digit PIN code.</div>
+                     </td>
+                </tr>
+                <tr>
+                   <td class="fw-bold text-primary"><label for="phone">Phone</label></td>
+                   <td>
+                      <input type="tel" name="textfield5" id="phone" class="form-control" value="{{ data.phone }}" required pattern="[0-9]{10}">
+                        <div class="invalid-feedback" id="phone-error">Please enter a valid 10-digit phone number.</div>
+                    </td>
+               </tr>
+                <tr>
+                    <td class="fw-bold text-primary"><label for="email">E-mail</label></td>
+                    <td>
+                       <input type="email" name="textfield6" id="email" class="form-control" value="{{ data.email }}" required>
+                        <div class="invalid-feedback" id="email-error">Please enter a valid email address.</div>
+                    </td>
+                </tr>
+                <tr>
+                    <td class="fw-bold text-primary"><label for="details">Details</label></td>
+                    <td>
+                         <textarea name="textfield7" id="details" class="form-control" rows="3" required>{{ data.details }}</textarea>
+                         <div class="invalid-feedback" id="details-error"></div>
+                    </td>
+                </tr>
+
+                 <tr>
+                    <td class="fw-bold text-primary"><label for="website">Website</label></td>
+                    <td>
+                      <input type="url" name="website" id="website" class="form-control" value="{{ data.website }}" required>
+                      <div class="invalid-feedback" id="website-error">Please enter a valid URL (e.g., https://www.example.com).</div>
+                    </td>
+               </tr>
+
+                <tr>
+                    <td colspan="2" class="text-center">
+                        <button type="submit" class="btn btn-success">Save Changes</button>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </form>
+
+    <div class="text-center mt-3">
+        <a href="/viewpanchayath" class="btn btn-outline-primary">Back to Manage Panchayath</a>
+    </div>
+</div>
+
+<script>
+    document.getElementById('editPanchayathForm').addEventListener('submit', function(event) {
+        let isValid = true;
+
+        // Name validation
+        const nameInput = document.getElementById('name');
+        if (nameInput.value.trim() === '') {
+            document.getElementById('name-error').textContent = 'Name is required.';
+            nameInput.classList.add('is-invalid');
+            isValid = false;
+        } else {
+            document.getElementById('name-error').textContent = '';
+            nameInput.classList.remove('is-invalid');
+        }
+
+        // Place validation
+        const placeInput = document.getElementById('place');
+        if (placeInput.value.trim() === '') {
+            document.getElementById('place-error').textContent = 'Place is required.';
+            placeInput.classList.add('is-invalid');
+            isValid = false;
+        } else {
+            document.getElementById('place-error').textContent = '';
+            placeInput.classList.remove('is-invalid');
+        }
+
+        // Post validation
+        const postInput = document.getElementById('post');
+        if (postInput.value.trim() === '') {
+            document.getElementById('post-error').textContent = 'Post is required.';
+            postInput.classList.add('is-invalid');
+            isValid = false;
+        } else {
+            document.getElementById('post-error').textContent = '';
+            postInput.classList.remove('is-invalid');
+        }
+
+        // Details validation
+        const detailsInput = document.getElementById('details');
+        if (detailsInput.value.trim() === '') {
+            document.getElementById('details-error').textContent = 'Details are required.';
+            detailsInput.classList.add('is-invalid');
+            isValid = false;
+        } else {
+            document.getElementById('details-error').textContent = '';
+            detailsInput.classList.remove('is-invalid');
+        }
+
+        // PIN validation
+        const pinInput = document.getElementById('pin');
+        if (!pinInput.checkValidity()) {
+            document.getElementById('pin-error').textContent = 'Please enter a valid 6-digit PIN code.';
+            pinInput.classList.add('is-invalid');
+            isValid = false;
+        } else {
+            document.getElementById('pin-error').textContent = '';
+            pinInput.classList.remove('is-invalid');
+        }
+
+        // Phone validation
+        const phoneInput = document.getElementById('phone');
+        if (!phoneInput.checkValidity()) {
+            document.getElementById('phone-error').textContent = 'Please enter a valid 10-digit phone number.';
+            phoneInput.classList.add('is-invalid');
+            isValid = false;
+        } else {
+            document.getElementById('phone-error').textContent = '';
+            phoneInput.classList.remove('is-invalid');
+        }
+
+        // Email validation
+        const emailInput = document.getElementById('email');
+        if (!emailInput.checkValidity()) {
+            document.getElementById('email-error').textContent = 'Please enter a valid email address.';
+            emailInput.classList.add('is-invalid');
+            isValid = false;
+        } else {
+            document.getElementById('email-error').textContent = '';
+            emailInput.classList.remove('is-invalid');
+        }
+         // Website validation (already has type="url")
+        const webInput = document.getElementById('website');
+        if (!webInput.checkValidity()) {
+            document.getElementById('website-error').textContent = "Enter valid URL";
+            isValid = false;
+            webInput.classList.add('is-invalid');
+        }else{
+            webInput.classList.remove('is-invalid');
+        }
+
+        if (!isValid) {
+            event.preventDefault(); // Prevent form submission if invalid
+        }
+    });
+
+</script>
+{% endblock %}

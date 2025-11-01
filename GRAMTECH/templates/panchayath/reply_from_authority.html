@@ -1,0 +1,300 @@
+{% extends 'panchayath/index.html' %}  {# Make sure this is your correct base template #}
+{% block body %}
+
+<div class="container mt-5 mb-5">
+    <h1 class="h4 mb-3 text-center">  {# Removed text-primary class #}
+        <i class="bi bi-card-list me-2"></i>Authority Reply Dashboard
+    </h1>
+    <p class="text-center text-muted mb-4">Complaint against the panchayat from user Tracking System</p>
+
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <div class="input-group">
+                <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>  {# Changed bg-light to bg-white #}
+                <input type="text" class="form-control" id="searchInput" placeholder="Search issues...">
+            </div>
+        </div>
+        <div class="col-md-6 text-md-end mt-3 mt-md-0">
+            <button class="btn btn-outline-secondary btn-sm" id="refreshTable">
+                <i class="bi bi-arrow-clockwise me-1"></i>Refresh
+            </button>
+             <button class="btn btn-outline-secondary btn-sm" id="exportTable">
+                <i class="bi bi-download me-1"></i>Export
+            </button>
+        </div>
+    </div>
+     <div class="row mb-3">
+            <div class="col-md-6">
+                <label for="dateFilter" class="form-label">Filter by Date:</label>
+                <input type="date" id="dateFilter" class="form-control">
+            </div>
+             <div class="col-md-6">
+                 <label for "statusFilter" class="form-label">Filter by Status:</label>
+                <select id="statusFilter" class="form-select">
+                   <option value="">All</option>
+                   <option value="No reply yet">No Reply</option>
+                     <option value="replied">Replied</option>
+
+                </select>
+
+             </div>
+        </div>
+
+    <div class="table-responsive">
+        <table class="table table-hover table-bordered align-middle table-striped" id="issuesTable">  {# Added table-striped #}
+            <thead class="table-dark">  {# Changed to table-dark #}
+                <tr>
+                    <th scope="col" class="text-nowrap">User <i class="bi bi-sort-alpha-down ms-1"></i></th>
+                    <th scope="col" class="text-nowrap">Date <i class="bi bi-calendar-date ms-1"></i></th>
+                    <th scope="col">Complaint Description</th>
+                    <th scope="col" class="text-center">For Panchayat</th>
+                    <th scope="col" class="text-center">For User</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for i in data %}
+                <tr class="issue-row" data-issue-id="{{ i.id }}">
+                    <td class="fw-medium"><span class="privacy-text">{{ i.USER.name|title }}</span></td> {# Added span with class #}
+                    <td class="date-cell">{{ i.date|date:"M d, Y" }}</td>  {# Added class date-cell #}
+                    <td>{{ i.complaint|truncatewords:20 }}</td>
+                    <td class="text-center">
+                        {% if i.panchayathreply %}
+                            <span class="text-danger fw-bold">{{ i.panchayathreply }}</span>  {# Changed to text-danger and fw-bold #}
+                        {% else %}
+                           <span class="text-muted status-cell">No reply yet</span>  {# Added class status-cell #}
+                        {% endif %}
+                    </td>
+                    <td class="text-center">
+                         {% if i.userreply %}
+                            <span class="text-dark">{{ i.userreply }}</span>  {# Changed to text-dark #}
+                        {% else %}
+                            <span class="text-muted status-cell">No reply yet</span>   {# Added class status-cell #}
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5" class="text-center text-muted py-4">
+                        <i class="bi bi-info-circle me-2"></i>No issues found.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <nav aria-label="Table navigation" class="mt-4">
+        <ul class="pagination justify-content-center">
+            {#  Simple pagination (you'll likely need server-side logic for real pagination) #}
+            <li class="page-item {% if not data.has_previous %}disabled{% endif %}">
+                <a class="page-link" href="{% if data.has_previous %}?page={{ data.previous_page_number }}{% endif %}" tabindex="-1" aria-disabled="{% if not data.has_previous %}true{% else %}false{% endif %}">Previous</a>
+            </li>
+            {% for num in data.paginator.page_range %}
+                <li class="page-item {% if num == data.number %}active{% endif %}" aria-current="{% if num == data.number %}page{% endif %}">
+                    <a class="page-link" href="?page={{ num }}">{{ num }}</a>
+                </li>
+            {% endfor %}
+             <li class="page-item {% if not data.has_next %}disabled{% endif %}">
+                <a class="page-link" href="{% if data.has_next %}?page={{ data.next_page_number }}{% endif %}">Next</a>
+            </li>
+        </ul>
+    </nav>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Initialize tooltips (Bootstrap 5) - Check if you need this
+        const tooltipTriggerList = document.querySelectorAll('[data-bs-toggle="tooltip"]');
+        const tooltipList = [...tooltipTriggerList].map(tooltipTriggerEl => new bootstrap.Tooltip(tooltipTriggerEl));
+
+        // Search functionality
+        const searchInput = document.getElementById('searchInput');
+        const tableRows = document.querySelectorAll('.issue-row');
+
+        searchInput.addEventListener('keyup', function() {
+            const searchTerm = this.value.toLowerCase();
+            filterTable(searchTerm); // Call filter function with search term
+        });
+        function filterTable(searchTerm = "", selectedDate = "", selectedStatus = "") {
+           const tableRows = document.querySelectorAll('.issue-row');
+           tableRows.forEach(row => {
+              const text = row.textContent.toLowerCase();
+              const dateCell = row.querySelector('.date-cell');
+              const statusCells = row.querySelectorAll('.status-cell'); // Get all status cells in the row
+
+              const dateText = dateCell ? dateCell.textContent.toLowerCase() : "";
+              let statusText = "";
+              statusCells.forEach(cell => {
+                  statusText += cell.textContent.toLowerCase() + " "; // Combine status texts
+              });
+
+
+              const dateMatch = selectedDate === "" || dateText.includes(selectedDate);
+              const statusMatch = selectedStatus === "" || statusText.includes(selectedStatus.toLowerCase());
+              const textMatch = text.includes(searchTerm.toLowerCase());
+
+              row.style.display = textMatch && dateMatch && statusMatch ? '' : 'none';
+    });
+}
+        //date filter
+        const dateFilter = document.getElementById('dateFilter');
+        dateFilter.addEventListener('change', function() {
+           const selectedDate = this.value;
+           const searchTerm = document.getElementById('searchInput').value;
+            const selectedStatus = document.getElementById('statusFilter').value; // Get selected status
+           filterTable(searchTerm, selectedDate, selectedStatus); // Pass all filter criteria
+         });
+
+         //staus select
+         const statusFilter = document.getElementById('statusFilter');
+         statusFilter.addEventListener('change', function() {
+             const selectedStatus = this.value;
+            const searchTerm = document.getElementById('searchInput').value;
+             const selectedDate = document.getElementById('dateFilter').value;
+             filterTable(searchTerm, selectedDate, selectedStatus); // Pass all filter criteria
+          });
+
+        // Refresh button functionality (with AJAX for smoother refresh)
+        document.getElementById('refreshTable').addEventListener('click', function() {
+            const button = this;
+            button.disabled = true;
+            button.innerHTML = '<i class="bi bi-arrow-clockwise me-1 spin"></i>Refreshing...';
+
+            fetch(window.location.href, {  // Fetch the current page
+                method: 'GET',
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest',  // Identify as AJAX request
+                },
+            })
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error(`Network response was not ok: ${response.status}`);
+                }
+                return response.text();
+            })
+            .then(html => {
+                // Parse the HTML response
+                const parser = new DOMParser();
+                const doc = parser.parseFromString(html, 'text/html');
+
+                // Replace the table body with the new one
+                const newTableBody = doc.querySelector('#issuesTable tbody');
+                const oldTableBody = document.querySelector('#issuesTable tbody');
+                oldTableBody.parentNode.replaceChild(newTableBody, oldTableBody);
+
+                // Optionally, update pagination (if it's part of the refreshed content)
+                const newPagination = doc.querySelector('.pagination');
+                const oldPagination = document.querySelector('.pagination');
+                if (newPagination && oldPagination) {
+                    oldPagination.parentNode.replaceChild(newPagination, oldPagination);
+                }
+
+                 // Re-apply event listeners for table row hover (if needed)
+                const newTableRows = document.querySelectorAll('.issue-row');
+                newTableRows.forEach(row => {
+                    row.addEventListener('mouseenter', function() {this.classList.add('table-active');});
+                    row.addEventListener('mouseleave', function() {this.classList.remove('table-active');});
+                });
+                document.querySelectorAll('td:nth-child(3)').forEach(cell => {
+                   cell.innerHTML = sanitizeHTML(cell.textContent);
+                });
+                applyPrivacyText(); // Re-apply privacy text after refresh
+
+
+            })
+            .catch(error => {
+                console.error('Error during refresh:', error);
+                alert('An error occurred while refreshing the table.'); // User-friendly error
+            })
+            .finally(() => {
+                button.disabled = false;
+                button.innerHTML = '<i class="bi bi-arrow-clockwise me-1"></i>Refresh';
+            });
+        });
+
+
+        // Table row hover effect
+        tableRows.forEach(row => {
+            row.addEventListener('mouseenter', function() {
+                this.classList.add('table-active');
+            });
+            row.addEventListener('mouseleave', function() {
+                this.classList.remove('table-active');
+            });
+        });
+
+        // Basic HTML sanitization (for demonstration - server-side is essential!)
+        function sanitizeHTML(str) {
+            const temp = document.createElement('div');
+            temp.textContent = str;
+            return temp.innerHTML;
+        }
+
+        // Sanitize the issue description (VERY IMPORTANT to do this server-side)
+        document.querySelectorAll('td:nth-child(3)').forEach(cell => {
+            cell.innerHTML = sanitizeHTML(cell.textContent);
+        });
+      // Export to CSV functionality
+       document.getElementById('exportTable').addEventListener('click', function() {
+           exportTableToCSV('issuesTable', 'complaint_data.csv');
+        });
+       function exportTableToCSV(tableId, filename) {
+            const table = document.getElementById(tableId);
+            const rows = Array.from(table.querySelectorAll('tr'));
+
+             // Create CSV content, handling potential commas and quotes in cell data
+             const csvContent = rows.map(row => {
+                 const cells = Array.from(row.querySelectorAll('th, td'));
+                 return cells.map(cell => {
+                     let text = cell.innerText;
+                     text = text.replace(/"/g, '""'); // Escape double quotes
+                      return `"${text}"`; // Enclose each cell in double quotes
+                  }).join(',');
+             }).join('\n');
+           const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+           const link = document.createElement("a");
+            if (link.download !== undefined) { // feature detection
+                const url = URL.createObjectURL(blob);
+                link.setAttribute("href", url);
+                 link.setAttribute("download", filename);
+                link.style.visibility = 'hidden';
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+           }
+     }
+     function applyPrivacyText() {
+        document.querySelectorAll('.privacy-text').forEach(element => {
+           const originalText = element.textContent;
+           element.innerHTML = `<span class="original-text">${originalText}</span> <span class="privacy-suffix text-muted">(Privacy Concern)</span>`;
+
+        });
+
+      }
+        applyPrivacyText();
+
+    });
+</script>
+
+<style>
+    .spin {
+        animation: spin 1s linear infinite;
+    }
+    @keyframes spin {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+    }
+    .table th, .table td {
+        vertical-align: middle; /* Vertically center table cell content */
+    }
+     .table-hover tbody tr:hover{
+             background-color: rgba(0,0,0,0.075); /* Light black tint on hover */
+            transition: background-color 0.15s ease-in-out;
+        }
+        .privacy-text .privacy-suffix{
+           font-size: 0.8em;
+        }
+    /*  Remove .action-btn related styles, as we're not using them anymore */
+</style>
+
+{% endblock %}

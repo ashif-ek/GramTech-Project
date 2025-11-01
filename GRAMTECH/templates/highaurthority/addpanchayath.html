@@ -1,0 +1,142 @@
+{% extends 'highaurthority/index.html' %}
+{% block body %}
+
+<div class="container mt-4">
+    <div class="row justify-content-center">  <div class="col-md-8 col-lg-6"> <h2 class="text-center mb-4 text-primary">Add Panchayath</h2>
+
+            <form id="form1" name="form1" method="post" action="/addPanchayathPost" class="needs-validation" novalidate>
+                {% csrf_token %}  <div class="mb-3">
+                    <label for="selectArea" class="form-label fw-bold text-primary">Area <span class="text-muted">(Required)</span></label>
+                    <select name="select" id="selectArea" class="form-select" required>
+                        <option value="" selected disabled>-- Select Area --</option> {% for i in val %}
+                            <option value="{{ i.id }}">{{ i.area_name }}</option>
+                        {% endfor %}
+                    </select>
+                     <div class="invalid-feedback">
+                        Please select an area.
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label for="textfieldName" class="form-label fw-bold text-primary">Name <span class="text-muted">(Required)</span></label>
+                    <input type="text" name="textfield" id="textfieldName" class="form-control" required>
+                     <div class="invalid-feedback">
+                        Please enter the Panchayath name.
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label for="textfieldPlace" class="form-label fw-bold text-primary">Place <span class="text-muted">(Required)</span></label>
+                    <input type="text" name="textfield2" id="textfieldPlace" class="form-control" required>
+                    <div class="invalid-feedback">
+                        Please enter the place.
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label for="textfieldPost" class="form-label fw-bold text-primary">Post <span class="text-muted">(Required)</span></label>
+                    <input type="text" name="textfield3" id="textfieldPost" class="form-control" required>
+                    <div class="invalid-feedback">
+                        Please enter the post.
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label for="textfieldPin" class="form-label fw-bold text-primary">Pin <span class="text-muted">(Required)</span></label>
+                    <input type="text" name="textfield4" id="textfieldPin" class="form-control" pattern="[0-9]{6}" title="Please enter a 6-digit PIN code." required>
+                    <div class="invalid-feedback">
+                       Please enter a valid 6-digit PIN code.
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label for="textfieldPhone" class="form-label fw-bold text-primary">Phone <span class="text-muted">(Required)</span></label>
+                    <input type="tel" name="textfield5" id="textfieldPhone" class="form-control" pattern="[0-9]{10}" title="Please enter a 10-digit phone number." required>
+                      <div class="invalid-feedback">
+                        Please enter a valid 10-digit phone number.
+                      </div>
+                </div>
+
+                <div class="mb-3">
+                    <label for="textfieldEmail" class="form-label fw-bold text-primary">E-mail <span class="text-muted">(Required)</span></label>
+                    <input type="email" name="textfield6" id="textfieldEmail" class="form-control" required>
+                    <div class="invalid-feedback">
+                        Please enter a valid email address.
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label for="textfieldDetails" class="form-label fw-bold text-primary">Details</label>
+                     <textarea name="textfield9" id="textfieldDetails" class="form-control" rows="3"></textarea>  </div>
+
+                <div class="mb-3">
+                    <label for="website" class="form-label fw-bold text-primary">Website</label>
+                    <input type="url" name="website" id="website" class="form-control" placeholder="https://www.example.com">  <small class="form-text text-muted">Enter the complete website URL, including https://.</small> </div>
+                 <div class="mb-3">
+                    <label for="textfieldUsername" class="form-label fw-bold text-primary">Username <span class="text-muted">(Required)</span></label>
+                    <input type="text" name="textfield7" id="textfieldUsername" class="form-control" required>
+                     <div class="invalid-feedback">
+                        Please enter username.
+                     </div>
+                </div>
+
+                <div class="mb-3">
+                    <label for="textfieldPassword" class="form-label fw-bold text-primary">Password <span class="text-muted">(Required)</span></label>
+                    <div class="input-group">
+                        <input type="password" name="textfield8" id="textfieldPassword" class="form-control" required>
+                        <button class="btn btn-outline-secondary" type="button" id="togglePassword">
+                            <i class="bi bi-eye-slash" id="passwordIcon"></i>  </button>
+                         <div class="invalid-feedback">
+                             Please enter a password.
+                         </div>
+                    </div>
+                </div>
+
+                <div class="d-grid gap-2">  <button type="submit" class="btn btn-primary">Add Panchayath</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+
+<script>
+    // Password visibility toggle
+    document.getElementById('togglePassword').addEventListener('click', function () {
+        const passwordInput = document.getElementById('textfieldPassword');
+        const passwordIcon = document.getElementById('passwordIcon');
+
+        if (passwordInput.type === 'password') {
+            passwordInput.type = 'text';
+            passwordIcon.classList.remove('bi-eye-slash');
+            passwordIcon.classList.add('bi-eye');
+        } else {
+            passwordInput.type = 'password';
+            passwordIcon.classList.remove('bi-eye');
+            passwordIcon.classList.add('bi-eye-slash');
+        }
+    });
+
+    // Bootstrap Form Validation (Client-side)
+   (() => {
+        'use strict'
+
+        // Fetch all the forms we want to apply custom Bootstrap validation styles to
+        const forms = document.querySelectorAll('.needs-validation')
+
+        // Loop over them and prevent submission
+        Array.from(forms).forEach(form => {
+            form.addEventListener('submit', event => {
+                if (!form.checkValidity()) {
+                    event.preventDefault()
+                    event.stopPropagation()
+                }
+
+                form.classList.add('was-validated')
+            }, false)
+        })
+    })()
+
+</script>
+
+{% endblock %}

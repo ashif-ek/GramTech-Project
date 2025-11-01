@@ -1,0 +1,247 @@
+{% extends 'admin/index.html' %}
+{% block body %}
+
+<body class="bg-light">
+  <!-- Main Container -->
+  <div class="container-fluid py-4">
+    <!-- Header Section -->
+    <header class="mb-4">
+      <div class="d-flex justify-content-between align-items-center">
+        <h1 class="h3 fw-bold text-primary mb-0">Panchayath Services Dashboard</h1>
+        <div>
+          <button class="btn btn-outline-primary me-2" onclick="exportToCSV()">
+            <i class="bi bi-file-earmark-spreadsheet"></i> Export to CSV
+          </button>
+          <button class="btn btn-outline-primary" onclick="window.location.reload()">
+            <i class="bi bi-arrow-clockwise"></i> Refresh
+          </button>
+        </div>
+      </div>
+      <p class="text-muted mt-1">Manage and review local government services efficiently</p>
+    </header>
+
+    <!-- Search and Filter Section -->
+    <div class="card shadow-sm mb-4">
+      <div class="card-body">
+        <div class="row g-3 align-items-center">
+          <div class="col-md-6">
+            <div class="input-group">
+              <span class="input-group-text bg-white">
+                <i class="bi bi-search"></i>
+              </span>
+              <input
+                type="text"
+                id="search"
+                class="form-control"
+                placeholder="Search services by name, place, or details..."
+                onkeyup="filterTable()"
+                aria-label="Search services"
+                autocomplete="off"
+              >
+            </div>
+          </div>
+          <div class="col-md-6 text-md-end">
+            <small class="text-muted" id="rowCount">Showing <span id="visibleRows">0</span> services</small>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Services Table Card -->
+    <div class="card shadow-sm position-relative">
+      <div class="card-body p-0">
+        <div class="table-responsive">
+          <table class="table table-hover table-bordered mb-0 align-middle" id="serviceTable">
+            <thead class="table-dark bg-gradient">
+              <tr>
+                <th scope="col" class="text-nowrap">Panchayath</th>
+                <th scope="col" class="text-nowrap">Service</th>
+                <th scope="col" class="text-nowrap">Details</th>
+                <th scope="col" class="text-nowrap">Location</th>
+                <th scope="col" class="text-nowrap">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for i in data %}
+              <tr class="transition-all" data-id="{{ i.id }}">
+                <td>{{ i.PANCHAYATH.name }}</td>
+                <td>{{ i.service }}</td>
+                <td>{{ i.details }}</td>
+                <td>{{ i.PANCHAYATH.place }}</td>
+                <td>
+                  {% if i.status == 'pending' %}
+                    <div class="d-flex flex-column gap-2">
+                      <a
+                        href="#"
+                        class="btn btn-success btn-sm action-btn"
+                        data-bs-toggle="modal"
+                        data-bs-target="#confirmModal"
+                        data-action="/accept_service/{{ i.id }}"
+                        data-type="Accept"
+                        title="Accept this service"
+                      >
+                        <i class="bi bi-check2 me-1"></i>Accept
+                      </a>
+                      <a
+                        href="#"
+                        class="btn btn-danger btn-sm action-btn"
+                        data-bs-toggle="modal"
+                        data-bs-target="#confirmModal"
+                        data-action="/reject_service/{{ i.id }}"
+                        data-type="Reject"
+                        title="Reject this service"
+                      >
+                        <i class="bi bi-x-lg me-1"></i>Reject
+                      </a>
+                    </div>
+                  {% else %}
+                    <span class="badge rounded-pill p-2 {% if i.status == 'accepted' %}bg-success{% else %}bg-danger{% endif %}">
+                      <i class="bi {% if i.status == 'accepted' %}bi-check2{% else %}bi-x{% endif %} me-1"></i>{{ i.status|title }}
+                    </span>
+                  {% endif %}
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <!-- Loading Overlay -->
+      <div class="card-overlay position-absolute top-0 start-0 w-100 h-100 d-none" id="loadingOverlay">
+        <div class="d-flex justify-content-center align-items-center h-100 bg-gray-200 opacity-75">
+          <div class="spinner-border text-primary" role="status">
+            <span class="visually-hidden">Loading...</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Confirmation Modal -->
+    <div class="modal fade" id="confirmModal" tabindex="-1" aria-labelledby="confirmModalLabel" aria-hidden="true">
+      <div class="modal-dialog">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title" id="confirmModalLabel">Confirm Action</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body">
+            Are you sure you want to <span id="actionType"></span> this service?
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+            <a id="confirmAction" href="#" class="btn btn-primary">Confirm</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Enhanced CSS -->
+  <style>
+    .btn-square {
+      min-width: 100px;
+      height: 40px;
+      border-radius: 4px !important;
+      padding: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.2s ease;
+    }
+    .btn-square:hover {
+      transform: translateY(-2px);
+    }
+    .action-btn {
+      width: 100px;
+      height: 35px;
+      border-radius: 4px !important;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s ease;
+    }
+    .action-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+  </style>
+
+  <!-- Enhanced JavaScript -->
+  <script>
+    // Search and Filter Functionality
+    function filterTable() {
+      let input = document.getElementById("search").value.toLowerCase();
+      let rows = document.querySelectorAll("#serviceTable tbody tr");
+      let visibleCount = 0;
+
+      rows.forEach(row => {
+        let text = row.textContent.toLowerCase();
+        row.style.display = text.includes(input) ? "" : "none";
+        if (text.includes(input)) visibleCount++;
+      });
+
+      document.getElementById("visibleRows").textContent = visibleCount;
+    }
+
+    // Export to CSV Functionality
+    function exportToCSV() {
+      const rows = document.querySelectorAll("#serviceTable tbody tr");
+      let csvContent = "data:text/csv;charset=utf-8,";
+      // Add headers
+      const headers = [];
+      document.querySelectorAll("#serviceTable thead th").forEach(header => {
+        headers.push(header.textContent);
+      });
+      csvContent += headers.join(",") + "\n";
+      // Add rows
+      rows.forEach(row => {
+        const rowData = [];
+        row.querySelectorAll("td").forEach(cell => {
+          rowData.push(cell.textContent.trim());
+        });
+        csvContent += rowData.join(",") + "\n";
+      });
+      // Trigger download
+      const encodedUri = encodeURI(csvContent);
+      const link = document.createElement("a");
+      link.setAttribute("href", encodedUri);
+      link.setAttribute("download", "panchayath_services.csv");
+      document.body.appendChild(link);
+      link.click();
+    }
+
+    // Modal Action Confirmation
+    document.addEventListener("DOMContentLoaded", function() {
+      const confirmModal = document.getElementById('confirmModal');
+      confirmModal.addEventListener('show.bs.modal', function (event) {
+        const button = event.relatedTarget;
+        const actionUrl = button.getAttribute('data-action');
+        const actionType = button.getAttribute('data-type');
+        const confirmButton = confirmModal.querySelector('#confirmAction');
+        const actionText = confirmModal.querySelector('#actionType');
+        confirmButton.href = actionUrl;
+        actionText.textContent = actionType;
+
+        // Update button color based on action
+        confirmButton.classList.remove('btn-primary', 'btn-success', 'btn-danger');
+        confirmButton.classList.add(actionType === 'Accept' ? 'btn-success' : 'btn-danger');
+      });
+
+      // Update initial row count
+      const totalRows = document.querySelectorAll("#serviceTable tbody tr").length;
+      document.getElementById("visibleRows").textContent = totalRows;
+
+      // Add row hover effect
+      const rows = document.querySelectorAll("#serviceTable tbody tr");
+      rows.forEach(row => {
+        row.addEventListener("mouseenter", () => row.classList.add("table-active"));
+        row.addEventListener("mouseleave", () => row.classList.remove("table-active"));
+      });
+    });
+  </script>
+
+  <!-- Dependencies -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+</body>
+{% endblock %}

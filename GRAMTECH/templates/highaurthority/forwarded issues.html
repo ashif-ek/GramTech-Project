@@ -1,0 +1,264 @@
+{% extends 'highaurthority/index.html' %}
+{% block body %}
+
+<style>
+    /* Custom styles for enhanced interactivity and appearance */
+    .table-hover tbody tr:hover {
+        background-color: #f5f5f5; /* Subtle hover effect */
+        cursor: pointer;
+    }
+
+    .btn-sm {
+        padding: 0.25rem 0.5rem; /* Smaller buttons */
+        font-size: 0.875rem;
+    }
+
+    .badge {
+        padding: 0.3em 0.6em;
+        font-size: 0.8em;
+        font-weight: 500;
+        border-radius: 0.25rem; /* Rounded badges */
+    }
+    .status-pending { background-color: #ffc107; color: #343a40;} /* Warning color */
+    .status-replied { background-color: #28a745; color: white; } /* Success color */
+    .status-forwarded { background-color: #17a2b8; color: white; } /* Info color */
+    .status-rejected {background-color: #dc3545; color:white;}
+
+    /* Styling for the modal */
+    .modal-content {
+        border-radius: 8px;
+    }
+    .modal-header {
+        background-color: #007bff; /* Consistent with primary color */
+        color: white;
+        border-bottom: none; /* Remove border */
+    }
+    .modal-title{
+        color: white;
+    }
+     .modal-footer {
+        border-top: none;
+    }
+    .close {
+        color: white;
+        opacity: 0.8;
+    }
+    .close:hover{
+       color: white;
+        opacity: 1;
+    }
+
+    /* CSV Export Button Styling */
+    .btn-csv-export {
+        animation: blinker 1.5s linear infinite;
+        background-color: #ff9800;
+        border-color: #f57c00;
+        color: white;
+        font-weight: 500;
+        box-shadow: 0 0 8px rgba(255, 152, 0, 0.5);
+        position: relative;
+        overflow: hidden;
+    }
+
+    @keyframes blinker {
+        0% {
+            opacity: 1;
+            box-shadow: 0 0 8px rgba(255, 152, 0, 0.5);
+        }
+        50% {
+            opacity: 0.8;
+            box-shadow: 0 0 12px rgba(255, 152, 0, 0.8);
+        }
+        100% {
+            opacity: 1;
+            box-shadow: 0 0 8px rgba(255, 152, 0, 0.5);
+        }
+    }
+
+    .btn-csv-export:hover {
+        animation: none;
+        background-color: #f57c00;
+        border-color: #ef6c00;
+        box-shadow: 0 0 12px rgba(255, 152, 0, 0.8);
+    }
+</style>
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="text-primary mb-0">Forwarded Issues</h2>
+        <button id="exportCSV" class="btn btn-csv-export">
+            <i class="bi bi-file-earmark-excel me-1"></i> Export CSV
+        </button>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-bordered table-striped table-hover bg-white shadow-sm" id="issuesTable">
+            <thead class="table-dark">
+                <tr>
+                    <th scope="col">User</th>
+                    <th scope="col">Panchayath</th>
+                    <th scope="col">Issue</th>
+                    <th scope="col">Date</th>
+                    <th scope="col">Status/Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for i in data %}
+                <tr data-complaint-id="{{ i.id }}" class="complaint-row">
+                    <td>{{ i.USER.name }}</td>
+                    <td>{{ i.USER.PANCHAYATH.name }}</td>
+                    <td>
+                       <a href="#" class="view-details" data-bs-toggle="modal" data-bs-target="#complaintModal"
+                           data-complaint="{{ i.complaint }}" data-user="{{i.USER.name}}" data-panchayath="{{i.PANCHAYATH.name}}" data-date="{{ i.date|date:'d M Y' }}">
+                        {{ i.complaint|truncatechars:50 }}
+                        </a>
+                    </td>
+                    <td>{{ i.date|date:"d M Y" }}</td>
+                    <td>
+                        {% if not i.reply %}
+                            <div class="btn-group" role="group">
+                                <a href="{% url 'send_reply' i.id %}"
+                                   class="btn btn-warning btn-sm">Reply</a>
+                                <a href="{% url 'forward_authority' i.id %}"
+                                   class="btn btn-primary btn-sm">Forward</a>
+                            </div>
+                         {% elif i.reply == 'pending' %}
+                            <span class="badge status-pending">Pending</span>
+                         {% elif i.reply == 'replied' %}
+                            <span class="badge status-replied">Replied</span>
+                        {% elif i.reply == 'forward' %}
+                            <span class="badge status-forwarded">Forwarded</span>
+                        {% elif i.reply|lower == 'rejected' %}
+                            <span class="badge status-rejected">Rejected</span>
+
+                        {% else %}
+                            <span class="badge bg-secondary">{{ i.reply }}</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5" class="text-center">No forwarded issues</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="modal fade" id="complaintModal" tabindex="-1" aria-labelledby="complaintModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="complaintModalLabel">Issue Details</h5>
+                <button type="button" class="btn-close close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p><strong>User:</strong> <span id="modalUser"></span></p>
+                <p><strong>Panchayath:</strong> <span id="modalPanchayath"></span></p>
+                <p><strong>Date:</strong> <span id="modalDate"></span></p>
+                <p><strong>Issue:</strong></p>
+                <p id="modalComplaint"></p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Add Bootstrap Icons -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+
+<script>
+    // JavaScript to populate the modal with complaint details
+    document.addEventListener('DOMContentLoaded', function () {
+        const viewDetailsLinks = document.querySelectorAll('.view-details');
+        const modalComplaint = document.getElementById('modalComplaint');
+        const modalUser = document.getElementById('modalUser');
+        const modalPanchayath = document.getElementById('modalPanchayath')
+        const modalDate = document.getElementById('modalDate');
+
+
+        viewDetailsLinks.forEach(link => {
+            link.addEventListener('click', function (event) {
+                event.preventDefault(); // Prevent default link behavior
+                modalComplaint.textContent = this.dataset.complaint;
+                modalUser.textContent = this.dataset.user;
+                modalPanchayath.textContent = this.dataset.panchayath;
+                modalDate.textContent = this.dataset.date;
+
+            });
+        });
+
+        // CSV Export Functionality
+        document.getElementById('exportCSV').addEventListener('click', function() {
+            // Get table data
+            const table = document.getElementById('issuesTable');
+            const rows = table.querySelectorAll('tbody tr');
+
+            // If there are no data rows, show alert and return
+            if (rows.length === 1 && rows[0].querySelector('td').textContent === 'No forwarded issues') {
+                alert('No data available to export.');
+                return;
+            }
+
+            // Get headers (excluding the Status/Action column)
+            const headers = Array.from(table.querySelectorAll('thead th'))
+                .slice(0, 4) // Exclude the Status/Action column
+                .map(th => th.textContent.trim());
+
+            // Add header for status
+            headers.push('Status');
+
+            let csvContent = headers.join(',') + '\n';
+
+            // Add data rows
+            rows.forEach(row => {
+                // Skip the "No forwarded issues" row
+                if (row.querySelector('td').colSpan) return;
+
+                const cells = row.querySelectorAll('td');
+
+                // Get the complaint text without truncation
+                const complaintLink = cells[2].querySelector('a.view-details');
+                const complaintText = complaintLink ? complaintLink.dataset.complaint : cells[2].textContent.trim();
+
+                // Get status from the last cell
+                let status = '';
+                const statusCell = cells[4];
+                if (statusCell.querySelector('.badge')) {
+                    status = statusCell.querySelector('.badge').textContent.trim();
+                } else if (!statusCell.querySelector('.btn-group')) {
+                    status = statusCell.textContent.trim();
+                } else {
+                    status = 'Action Required';
+                }
+
+                const rowData = [
+                    `"${cells[0].textContent.trim().replace(/"/g, '""')}"`,
+                    `"${cells[1].textContent.trim().replace(/"/g, '""')}"`,
+                    `"${complaintText.replace(/"/g, '""')}"`,
+                    `"${cells[3].textContent.trim().replace(/"/g, '""')}"`,
+                    `"${status}"`
+                ];
+
+                csvContent += rowData.join(',') + '\n';
+            });
+
+            // Create and trigger download
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            const url = URL.createObjectURL(blob);
+
+            link.setAttribute('href', url);
+            link.setAttribute('download', 'forwarded_issues.csv');
+            link.style.visibility = 'hidden';
+
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        });
+    });
+</script>
+{% endblock %}

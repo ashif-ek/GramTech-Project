@@ -1,0 +1,449 @@
+<html lang="en">
+<head>
+    <link href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <link href="https://fonts.googleapis.com/css?family=Roboto:300,400&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="../static/login%20new/fonts/icomoon/style.css">
+
+    <link rel="stylesheet" href="../static/login%20new/css/owl.carousel.min.css">
+
+    <link rel="stylesheet" href="../static/login%20new/css/bootstrap.min.css">
+
+    <link rel="stylesheet" href="../static/login%20new/css/style.css">
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" integrity="sha512-9usAa10IRO0HhonpyAIVpjrylPvoDwiPUiKdWk5t3PyolY1cOd4DSE0Ga+ri4AuTroPR5aQvXU9xC6qOPnzFeg==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+
+
+    <title>GramTech</title>
+    <style>
+        /* Style to remove the background from the password eye icon */
+        .input-group-text {
+            background-color: transparent !important;
+            border: none !important; /* Remove border as well */
+            padding-right: 0; /* Optional: Remove padding if you want the icon closer */
+        }
+        .input-group .form-control:focus + .input-group-append .input-group-text {
+            border-color: transparent; /* Remove border color on focus */
+            box-shadow: none;          /* Remove box shadow on focus*/
+        }
+
+
+    </style>
+</head>
+<body>
+
+<div class="content">
+    <div class="container">
+        <div class="row">
+            <div class="col-md-6 order-md-2">
+                <img src="../static/login%20new/image/image.svg" alt="Image" class="img-fluid">
+            </div>
+            <div class="col-md-6 contents">
+                <div class="row justify-content-center">
+                    <div class="col-md-8">
+                        <div class="mb-4">
+                            <h3>Sign In to <strong>GramTech</strong></h3>
+                        </div>
+
+                        <form action="/login_post" method="post">
+                            <div class="form-group first">
+                                <label for="username">Username</label>
+                                <input type="text" class="form-control" id="username" name="textfield">
+                            </div>
+                            <div class="form-group last mb-4">
+                                <label for="password">Password</label>
+                                <div class="input-group">
+                                    <input type="password" class="form-control" id="password" name="textfield2">
+                                    <div class="input-group-append">
+                                        <span class="input-group-text">
+                                            <i class="fa-solid fa-eye" id="togglePassword"></i>
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="d-flex mb-5 align-items-center">
+                                <label class="control control--checkbox mb-0"><span class="caption">Remember me</span>
+                                    <input type="checkbox" id="remember-me"/>
+                                    <div class="control__indicator"></div>
+                                </label>
+                                <span class="ml-auto"><a href="#" class="forgot-pass" data-toggle="modal" data-target="#forgotPasswordModal">Forgot Password</a></span>
+                            </div>
+
+                            <input type="submit" value="Log In" class="btn text-white btn-block btn-primary">
+
+                            <div class="mt-4 text-center">
+                                <span>Don't have an account? <a href="#" class="register-link">Register Here</a></span>
+                            </div>
+                        </form>
+
+                       <div class="modal fade" id="forgotPasswordModal" tabindex="-1" role="dialog" aria-labelledby="forgotPasswordModalLabel" aria-hidden="true">
+                            <div class="modal-dialog" role="document">
+                                <div class="modal-content">
+                                    <div class="modal-header">
+                                        <h5 class="modal-title" id="forgotPasswordModalLabel">Forgot Password</h5>
+                                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                            <span aria-hidden="true">&times;</span>
+                                        </button>
+                                    </div>
+                                    <div class="modal-body">
+                                        <form>
+                                           <div class="form-group">
+                                                <label for="forgot-email">Email address</label>
+                                                    <input type="email" class="form-control" id="forgot-email" aria-describedby="emailHelp" placeholder="">
+                                                    <small id="emailHelp" class="form-text text-muted">We'll send a password reset link to your email.</small>
+                                                </div>
+                                            </form>
+                                        </div>
+                                    <div class="modal-footer">
+                                       <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                                        <button type="button" class="btn btn-primary" onclick="sendPasswordResetEmail()">Send Reset Link</button>
+                                            </div>
+                                            </div>
+                                            </div>
+                                        </div>
+
+                        <div id="registerModal" class="modal fade" tabindex="-1" role="dialog">
+                            <div class="modal-dialog" role="document">
+                                <div class="modal-content">
+
+                                    <div class="modal-header">
+                                        <h5 class="modal-title">Register</h5>
+                                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                            <span aria-hidden="true">×</span>
+                                        </button>
+                                    </div>
+
+                                    <div class="modal-body">
+                                        <form action="/addauthorityPost" method="post">
+
+                                            <div class="form-group">
+                                                <label for="reg-name">Name</label>
+                                                <input type="text" class="form-control" name="name" id="reg-name" required pattern="[A-Za-z\s]+" title="Only alphabets and spaces allowed">
+                                            </div>
+
+                                            <div class="form-row">
+                                                <div class="form-group col-md-4">
+                                                    <label for="reg-place">Place</label>
+                                                    <input type="text" class="form-control" name="place" id="reg-place" required pattern="[A-Za-z\s]+" title="Only alphabets and spaces allowed">
+                                                </div>
+                                                <div class="form-group col-md-4">
+                                                    <label for="reg-post">Post</label>
+                                                    <input type="text" class="form-control" name="post" id="reg-post" required>
+                                                </div>
+                                                <div class="form-group col-md-4">
+                                                    <label for="reg-pin">Pin</label>
+                                                    <input type="text" class="form-control" name="pin" id="reg-pin" required pattern="\d{6}" title="Must be a 6-digit number">
+                                                </div>
+                                            </div>
+
+                                            <div class="form-row">
+                                                <div class="form-group col-md-6">
+                                                    <label for="reg-phone">Phone</label>
+                                                    <input type="tel" class="form-control" name="phone" id="reg-phone" required pattern="\d{10}" title="Must be a 10-digit number">
+                                                </div>
+                                                <div class="form-group col-md-6">
+                                                    <label for="reg-email">Email</label>
+                                                    <input type="email" class="form-control" name="email" id="reg-email" required>
+                                                </div>
+                                            </div>
+
+                                            <div class="form-group">
+                                                <label for="reg-details">Details</label>
+                                                <input type="text" class="form-control" name="details" id="reg-details" required pattern="[A-Za-z0-9._-]{3,}" title="At least 3 characters, including letters, numbers, dots, underscores, or hyphens">
+                                            </div>
+
+                                            <div class="form-group">
+                                                <label for="reg-username">Username</label>
+                                                <input type="text" class="form-control" name="username" id="reg-username" required pattern="[A-Za-z0-9._-]{3,}" title="At least 3 characters, including letters, numbers, dots, underscores, or hyphens">
+                                            </div>
+
+                                            <div class="form-group">
+                                                <label for="reg-password">Password</label>
+                                                <div class="input-group">
+                                                    <input type="password" class="form-control" name="password" id="reg-password" required minlength="6" title="Password must be at least 6 characters">
+                                                        <div class="input-group-append">
+                                                            <span class="input-group-text">
+                                                                <i class="fa-solid fa-eye" id="toggleRegPassword"></i>
+                                                            </span>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            <button type="submit" class="btn btn-primary btn-block">Register</button>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="../static/login%20new/js/jquery-3.3.1.min.js"></script>
+<script src="../static/login%20new/js/popper.min.js"></script>
+<script src="../static/login%20new/js/bootstrap.min.js"></script>
+<script src="../static/login%20new/js/main.js"></script>
+<script>
+    $(document).ready(function() {
+        setupRegisterModalToggle();
+        setupPasswordVisibilityToggle();
+        setupRememberMeFunctionality();
+        loadRememberedCredentials(); // Load credentials after setting up functionality
+    });
+
+    function setupRegisterModalToggle() {
+        $('.register-link').click(function() {
+            $('#registerModal').modal('show');
+        });
+    }
+
+    function setupPasswordVisibilityToggle() {
+        // Password visibility toggle (Login Form)
+        const togglePassword = document.querySelector('#togglePassword');
+        const password = document.querySelector('#password');
+
+        if (togglePassword && password) {
+            togglePassword.addEventListener('click', function (e) {
+                togglePasswordVisibility(password, this);
+            });
+        }
+
+        // Password visibility toggle (Registration Form)
+        const toggleRegPassword = document.querySelector('#toggleRegPassword');
+        const regPassword = document.querySelector('#reg-password');
+
+        if (toggleRegPassword && regPassword) {
+            toggleRegPassword.addEventListener('click', function (e) {
+                togglePasswordVisibility(regPassword, this);
+            });
+        }
+    }
+
+    function togglePasswordVisibility(passwordField, iconElement) {
+        const type = passwordField.getAttribute('type') === 'password' ? 'text' : 'password';
+        passwordField.setAttribute('type', type);
+        iconElement.classList.toggle('fa-eye-slash');
+    }
+
+    function setupRememberMeFunctionality() {
+        const rememberMeCheckbox = $('#remember-me');
+        const loginForm = $('form');
+
+        rememberMeCheckbox.on('change', function() {
+            // No action needed here, the state will be saved on form submit
+        });
+
+        loginForm.on('submit', function() {
+            handleRememberMeSubmission();
+        });
+    }
+
+    function loadRememberedCredentials() {
+        const usernameField = $('#username');
+        const passwordField = $('#password');
+        const rememberMeCheckbox = $('#remember-me');
+
+        const rememberMe = localStorage.getItem('rememberMe');
+        const storedUsername = localStorage.getItem('username');
+        const storedPassword = localStorage.getItem('password');
+
+        if (rememberMe === 'true') {
+            usernameField.val(storedUsername);
+            passwordField.val(storedPassword);
+            rememberMeCheckbox.prop('checked', true);
+        } else {
+            rememberMeCheckbox.prop('checked', false);
+        }
+    }
+
+    function handleRememberMeSubmission() {
+        const usernameField = $('#username');
+        const passwordField = $('#password');
+        const rememberMeCheckbox = $('#remember-me');
+
+        if (rememberMeCheckbox.is(':checked')) {
+            localStorage.setItem('username', usernameField.val());
+            localStorage.setItem('password', passwordField.val());
+            localStorage.setItem('rememberMe', 'true');
+        } else {
+            localStorage.removeItem('username');
+            localStorage.removeItem('password');
+            localStorage.setItem('rememberMe', 'false');
+        }
+    }
+
+    function sendPasswordResetEmail() {
+        // Dummy function: Replace with actual email sending logic
+        Swal.fire({
+            icon: 'success',
+            title: 'Password Reset Email Sent',
+            text: 'Please check your inbox for instructions to reset your password.',
+            confirmButtonText: 'OK'
+        });
+    }
+</script>
+
+<!-- Add this code to display Django messages as customized alerts -->
+
+
+    <!-- Include SweetAlert2 CSS and JS -->
+<link href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+{% if messages %}
+    {% for message in messages %}
+        <script>
+            Swal.fire({
+                icon: '{{ message.tags }}' === 'success' ? 'success' : 'error',
+                title: '{{ message }}',
+                position: 'top-end',
+                toast: true,
+                width: '350px',
+                padding: '1rem',
+                // Contrasting Green Palette
+                background: '{{ message.tags }}' === 'success' ? 'linear-gradient(135deg, #388e3c, #1b5e20)' : 'linear-gradient(135deg, #c62828, #b71c1c)',  // Error remains consistent
+                color: '#fff',
+                showConfirmButton: false,
+                timer: 2500,
+                timerProgressBar: false,
+                backdrop: false,
+                showClass: {
+                    popup: 'swal2-show swal2-noanimation',
+                    icon: ''
+                },
+                hideClass: {
+                    popup: 'swal2-fadeout'
+                },
+                didOpen: (toast) => {
+                    let icon = toast.querySelector('.swal2-icon');
+                    if (icon) {
+                        icon.style.border = 'none';
+
+                        if ('{{ message.tags }}' === 'success') {
+                            icon.style.color = '#c8e6c9'; // Very light green for high contrast
+
+                            const successIcon = toast.querySelector('.swal2-success');
+                            if (successIcon) {
+                                successIcon.style.animation = 'tickAnimation 0.5s ease-in-out';
+                            }
+
+                            const successLineTip = toast.querySelector('.swal2-success-line-tip');
+                            const successLineLong = toast.querySelector('.swal2-success-line-long');
+                            if (successLineTip) successLineTip.style.backgroundColor = '#c8e6c9';
+                            if (successLineLong) successLineLong.style.backgroundColor = '#c8e6c9';
+                        }
+
+                        if ('{{ message.tags }}' === 'error') {
+                            icon.style.color = '#ff5252'; // Keep the brighter red for errors
+
+                            const errorIcon = toast.querySelector('.swal2-error');
+                            if (errorIcon) {
+                                errorIcon.style.animation = 'pulseAnimation 1.5s infinite';
+                            }
+
+                            const xMarkLineLeft = toast.querySelector('.swal2-error .swal2-x-mark-line-left');
+                            const xMarkLineRight = toast.querySelector('.swal2-error .swal2-x-mark-line-right');
+                            if (xMarkLineLeft) xMarkLineLeft.style.backgroundColor = '#ff5252';
+                            if (xMarkLineRight) xMarkLineRight.style.backgroundColor = '#ff5252';
+                        }
+                    }
+
+                    if ('vibrate' in navigator) {
+                        navigator.vibrate('{{ message.tags }}' === 'success' ? 30 : [50, 30, 50]);
+                    }
+
+                    toast.style.boxShadow = '0 2px 6px rgba(0, 0, 0, 0.2)';
+                    toast.style.borderLeft = '{{ message.tags }}' === 'success' ? '4px solid #c8e6c9' : '4px solid #ff5252';
+                    toast.offsetHeight;
+                }
+            });
+        </script>
+    {% endfor %}
+{% endif %}
+
+<style>
+    .swal2-popup {
+        border-radius: 3px !important;
+        border: none !important;
+        box-shadow: none !important;
+        font-family: 'Open Sans', sans-serif !important;
+    }
+
+    .swal2-title {
+        font-size: 18px !important;
+        font-weight: 400 !important;
+        line-height: 1.5 !important;
+        margin: 0 !important;
+        display: flex;
+        align-items: center;
+    }
+
+    .swal2-icon {
+        width: 24px !important;
+        height: 24px !important;
+        margin-right: 10px !important;
+    }
+
+     /* Remove default success and error icon styles */
+    .swal2-icon.swal2-success [class^='swal2-success-ring'],
+    .swal2-icon.swal2-success .swal2-success-line-tip,
+    .swal2-icon.swal2-success .swal2-success-line-long,
+    .swal2-icon.swal2-error,
+    .swal2-icon.swal2-error [class^='swal2-x-mark-line'] {
+        border-color: transparent !important;
+        background-color: transparent !important;
+    }
+
+    /* Disable default SweetAlert2 animations */
+    .swal2-noanimation {
+        animation: none !important;
+        transform: none !important;
+    }
+
+    /* Custom fade-out animation */
+    .swal2-fadeout {
+        transition: opacity 0.2s ease-out;
+        opacity: 0;
+    }
+      /* Instant appearance */
+    .swal2-show {
+        animation: none !important;
+    }
+
+    /* Keyframes for the tick animation */
+    @keyframes tickAnimation {
+        0% {
+            transform: scale(0);
+        }
+        50% {
+            transform: scale(1.2);
+        }
+        100% {
+            transform: scale(1);
+        }
+    }
+
+    /* Keyframes for a subtle pulse animation (for the error icon) */
+    @keyframes pulseAnimation {
+        0% {
+            transform: scale(1);
+        }
+        50% {
+            transform: scale(1.1);
+        }
+        100% {
+            transform: scale(1);
+        }
+    }
+</style>
+
+
+</body>
+</html>

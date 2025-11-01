@@ -1,0 +1,180 @@
+{% extends 'panchayath/index.html' %}
+{% block body %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="X-UA-Compatible" content="ie=edge">
+  <meta name="description" content="Official Panchayath website powered by GramTech for local governance and citizen engagement.">
+  <meta name="keywords" content="Panchayath, GramTech, local governance, citizen services, government">
+  <meta name="author" content="GramTech Panchayath">
+  <!-- Accessibility Meta -->
+  <meta name="robots" content="index, follow">
+  <title>Panchayath Services | GramTech</title>
+
+  <!-- Bootstrap 5 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-T3c6CoIi6uLrA9TneNEoa7RxnatzjcDSCmG1MXxSR1GAsXEV/Dwwykc2MPK8M2HN" crossorigin="anonymous">
+
+  <!-- Custom Styles -->
+  <style>
+    :root {
+      --primary: #003087; /* Official government blue */
+      --secondary: #6b7280; /* Neutral gray */
+      --light-bg: #f7fafc; /* Light background */
+    }
+    body { font-family: 'Arial', sans-serif; color: #1f2937; }
+    .container-custom { max-width: 1200px; margin: 0 auto; }
+    .section-bg { background: var(--light-bg); padding: 2rem 0; }
+    .text-primary { color: var(--primary); }
+    .btn-primary { background-color: var(--primary); border-color: var(--primary); color: #fff; }
+    .btn-primary:hover { background-color: #00225d; border-color: #00225d; }
+    .card { border: 1px solid #e5e7eb; }
+    .feature-card { transition: box-shadow 0.3s ease; }
+    .feature-card:hover { box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1); }
+    .icon-bg { background: rgba(0, 48, 135, 0.1); padding: 1rem; border-radius: 50%; display: inline-block; }
+    .icon-primary { color: var(--primary); }
+    footer { background: #1f2937; color: #fff; padding: 1rem 0; }
+    a { text-decoration: none; }
+    a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <!-- Header -->
+  <header class="bg-light border-bottom py-2">
+    <div class="container container-custom d-flex justify-content-between align-items-center">
+      <div>
+        <h1 class="h4 text-primary mb-0">Panchayath Services</h1>
+        <small class="text-muted">Powered by GramTech</small>
+      </div>
+      <nav aria-label="Main navigation">
+        <ul class="nav">
+          <li class="nav-item"><a href="#" class="nav-link text-primary">Home</a></li>
+          <li class="nav-item"><a href="#" class="nav-link text-primary">Services</a></li>
+          <li class="nav-item"><a href="#" class="nav-link text-primary">Contact</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="section-bg">
+    <div class="container container-custom px-4 py-5">
+      <!-- About Section -->
+      <section class="text-center mb-5" aria-labelledby="about-heading">
+        <h2 id="about-heading" class="h3 fw-bold text-primary mb-4">About Panchayath</h2>
+        <p class="text-muted lead mx-auto" style="max-width: 800px;">
+          Empowering local governance through digital transformation with GramTech. We connect citizens and government to foster a stronger, more engaged community.
+        </p>
+      </section>
+
+      <!-- Mission & Vision -->
+      <section class="row g-4 mb-5" aria-labelledby="mission-vision-heading">
+        <div class="col-md-6">
+          <div class="card p-4 h-100">
+            <div class="icon-bg mb-3">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 icon-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
+              </svg>
+            </div>
+            <h3 class="h4 fw-bold text-primary mb-3">Our Mission</h3>
+            <p class="text-muted">
+              To enhance governance efficiency by providing a digital platform for active citizen engagement, promoting transparency, accessibility, and accountability.
+            </p>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="card p-4 h-100">
+            <div class="icon-bg mb-3">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 icon-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
+              </svg>
+            </div>
+            <h3 class="h4 fw-bold text-primary mb-3">Our Vision</h3>
+            <p class="text-muted">
+              To create a smart, connected local government where citizens and officials collaborate seamlessly through accessible technology.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Key Features -->
+      <section class="card p-4 mb-5" aria-labelledby="features-heading">
+        <h3 id="features-heading" class="h4 fw-bold text-primary text-center mb-4">Key Features of GramTech Panchayath Module</h3>
+        <div class="row g-4 text-center">
+          <div class="col-md-4">
+            <div class="feature-card card p-3 h-100">
+              <div class="icon-bg mb-3">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 icon-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
+                </svg>
+              </div>
+              <h4 class="h5 fw-semibold text-primary mb-2">Efficient Service Management</h4>
+              <p class="text-muted">Streamlined request handling and notifications for a smoother experience.</p>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="feature-card card p-3 h-100">
+              <div class="icon-bg mb-3">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 icon-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5l-1.406-1.405A2.045 2.045 0 009.26 2.798L7 5v1.341A6.04 6.04 0 006 11v3.159c0 .538.214 1.055.595 1.436L10 19v2h4v-2l.405-.405zM7 5a2 2 0 114 0 2 2 0 01-4 0z"/>
+                </svg>
+              </div>
+              <h4 class="h5 fw-semibold text-primary mb-2">Citizen Participation</h4>
+              <p class="text-muted">Voting, feedback, and issue tracking to empower community voices.</p>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="feature-card card p-3 h-100">
+              <div class="icon-bg mb-3">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 icon-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
+                </svg>
+              </div>
+              <h4 class="h5 fw-semibold text-primary mb-2">Transparency & Reporting</h4>
+              <p class="text-muted">Real-time insights and performance tracking for accountability.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Call to Action -->
+      <section class="text-center mb-5" aria-labelledby="cta-heading">
+        <h3 id="cta-heading" class="h4 fw-bold text-primary mb-4">Ready to Experience the Difference?</h3>
+        <p class="text-muted lead mx-auto mb-4" style="max-width: 600px;">
+          Explore the GramTech Panchayath Module and join us in building a better community.
+        </p>
+        <a href="#" class="btn btn-primary btn-lg px-4 py-2">Explore Now</a>
+      </section>
+
+      <!-- Contact Section -->
+      <section class="text-center" aria-labelledby="contact-heading">
+        <h3 id="contact-heading" class="h4 fw-bold text-primary mb-4">Get in Touch</h3>
+        <p class="text-muted lead mx-auto mb-4" style="max-width: 800px;">
+          Have questions? Contact your local Panchayath or our support team for assistance.
+        </p>
+        <p><a href="mailto:support@gramtech.gov.in" class="text-primary fw-semibold">support@gramtech.gov.in</a></p>
+        <p><a href="tel:+911234567890" class="text-primary fw-semibold">+91 123-456-7890</a></p>
+      </section>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer>
+    <div class="container container-custom text-center py-3">
+      <p class="mb-1">&copy; 2025 Panchayath Services, Government of [State/Country]. All rights reserved.</p>
+      <nav aria-label="Footer navigation">
+        <a href="#" class="text-white mx-2">Privacy Policy</a> |
+        <a href="#" class="text-white mx-2">Terms of Use</a> |
+        <a href="#" class="text-white mx-2">Accessibility</a> |
+        <a href="#" class="text-white mx-2">Sitemap</a>
+      </nav>
+      <p class="mt-2 small">Last Updated: March 19, 2025</p>
+    </div>
+  </footer>
+
+  <!-- Bootstrap 5 JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-C6RzsynM9kWDrMNeT87bh95OGNyZPhcTNXj1NW7RuBCsyN/o0jlpcV8Qyq46cDfL" crossorigin="anonymous"></script>
+</body>
+</html>
+{% endblock %}

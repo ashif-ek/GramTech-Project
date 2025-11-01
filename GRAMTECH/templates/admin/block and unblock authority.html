@@ -1,0 +1,158 @@
+{% extends 'admin/index.html' %}
+{% block body %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="X-UA-Compatible" content="ie=edge">
+  <!-- Bootstrap 5 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-T3c6CoIi6uLrA9TneNEoa7RxnatzjcDSCmG1MXxSR1GAsXEV/Dwwykc2MPK8M2HN" crossorigin="anonymous">
+  <!-- Custom Styles -->
+  <style>
+    .table-container { max-width: 1200px; margin: 0 auto; }
+    .action-btn { min-width: 100px; }
+    .search-bar { max-width: 400px; }
+    body { font-family: Arial, sans-serif; }
+    .export-buttons { margin-bottom: 20px; }
+    .export-buttons .btn { margin-right: 10px; }
+  </style>
+</head>
+<body>
+  <div class="container table-container mt-5">
+    <!-- Header Section -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <h2 class="fw-bold text-primary">Manage High Authority</h2>
+      <input type="text" id="searchInput" class="form-control search-bar" placeholder="Search by name or email...">
+    </div>
+
+    <!-- CSV Export Button -->
+    <div class="export-buttons">
+      <button class="btn btn-outline-primary" onclick="exportToCSV()">Export to CSV</button>
+    </div>
+
+    <!-- Card Wrapper for Table -->
+    <div class="card shadow-sm">
+      <div class="card-body p-0">
+        <form id="form1" name="form1" method="post" action="">
+          {% csrf_token %} <!-- Security: CSRF token for POST requests -->
+          <div class="table-responsive">
+            <table class="table table-hover table-bordered align-middle" id="authorityTable">
+              <thead class="table-dark">
+                <tr>
+                  <th scope="col" style="min-width: 150px;">Name</th>
+                  <th scope="col" style="min-width: 250px;">Address</th>
+                  <th scope="col" style="min-width: 120px;">Phone</th>
+                  <th scope="col" style="min-width: 200px;">Email</th>
+                  <th scope="col" style="min-width: 200px;">Details</th>
+                  <th scope="col" style="min-width: 100px;">Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for i in data %}
+                <tr>
+                  <td>{{ i.name }}</td>
+                  <td>{{ i.place }}, {{ i.post }}, {{ i.pin }}</td>
+                  <td>{{ i.phone }}</td>
+                  <td>{{ i.email }}</td>
+                  <td>{{ i.details }}</td>
+                  <td>
+                    {% if i.LOGIN.type == 'authority' %}
+                    <a href="#" class="btn btn-danger btn-sm action-btn"
+                       data-bs-toggle="modal"
+                       data-bs-target="#confirmModal"
+                       data-action="/block_authority/{{ i.LOGIN.id }}"
+                       data-type="Block">Block</a>
+                    {% else %}
+                    <a href="#" class="btn btn-success btn-sm action-btn"
+                       data-bs-toggle="modal"
+                       data-bs-target="#confirmModal"
+                       data-action="/unblock_authority/{{ i.LOGIN.id }}"
+                       data-type="Unblock">Unblock</a>
+                    {% endif %}
+                  </td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirmation Modal -->
+  <div class="modal fade" id="confirmModal" tabindex="-1" aria-labelledby="confirmModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="confirmModalLabel">Confirm Action</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          Are you sure you want to <span id="actionType"></span> this Authority?
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+          <a id="confirmAction" href="#" class="btn btn-primary">Confirm</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bootstrap 5 JS and Custom Script -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-C6RzsynM9kWDrMNeT87bh95OGNyZPhcTNXj1NW7RuBCsyN/o0jlpcV8Qyq46cDfL" crossorigin="anonymous"></script>
+  <script>
+    // Search Filter
+    document.getElementById('searchInput').addEventListener('keyup', function() {
+      const searchValue = this.value.toLowerCase();
+      const rows = document.querySelectorAll('#authorityTable tbody tr');
+      rows.forEach(row => {
+        const name = row.cells[0].textContent.toLowerCase();
+        const email = row.cells[3].textContent.toLowerCase();
+        row.style.display = (name.includes(searchValue) || email.includes(searchValue)) ? '' : 'none';
+      });
+    });
+
+    // Modal Action Confirmation
+    const confirmModal = document.getElementById('confirmModal');
+    confirmModal.addEventListener('show.bs.modal', function (event) {
+      const button = event.relatedTarget;
+      const actionUrl = button.getAttribute('data-action');
+      const actionType = button.getAttribute('data-type');
+      const confirmButton = confirmModal.querySelector('#confirmAction');
+      const actionText = confirmModal.querySelector('#actionType');
+      confirmButton.href = actionUrl;
+      actionText.textContent = actionType;
+    });
+
+    // Export to CSV
+    function exportToCSV() {
+      const rows = document.querySelectorAll('#authorityTable tbody tr');
+      let csvContent = "data:text/csv;charset=utf-8,";
+      // Add headers
+      const headers = [];
+      document.querySelectorAll('#authorityTable thead th').forEach(header => {
+        headers.push(header.textContent);
+      });
+      csvContent += headers.join(",") + "\n";
+      // Add rows
+      rows.forEach(row => {
+        const rowData = [];
+        row.querySelectorAll('td').forEach(cell => {
+          rowData.push(cell.textContent.trim());
+        });
+        csvContent += rowData.join(",") + "\n";
+      });
+      // Trigger download
+      const encodedUri = encodeURI(csvContent);
+      const link = document.createElement("a");
+      link.setAttribute("href", encodedUri);
+      link.setAttribute("download", "authority_data.csv");
+      document.body.appendChild(link);
+      link.click();
+    }
+  </script>
+</body>
+</html>
+{% endblock %}
